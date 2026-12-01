@@ -13,7 +13,7 @@ output:
 ---
 
 
-## Motivation {data-background=Section_Slide_Background.png data-background-size=cover}
+## Motivation {data-background= New_Section_Slide_Background.png data-background-size=cover}
 
 >- Polyendocrine Metabolic Ovarian Syndrome (PMOS) affects roughly 10% of women worldwide
 >- Diagnosis criteria are not the same for any country in the world
