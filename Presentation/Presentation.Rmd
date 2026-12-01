@@ -1,0 +1,20 @@
+---
+title: "Predicting PMOS Diagnosis via ML Methods"
+subtitle: "DSCI 445 - Final Project - Group 2"
+author: "Gansberg, Sydney; Gonzales, Sherel; Haywood, Sarah; Malatesta, Nicola"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  ioslides_presentation:
+    widescreen: true
+    smaller: false
+    transition: 0.4
+    incremental: true
+    logo: CSU_logo.jpg
+---
+
+
+## Motivation {data-background=Section_Slide_Background.png data-background-size=cover}
+
+>- Polyendocrine Metabolic Ovarian Syndrome (PMOS) affects roughly 10% of women worldwide
+>- Diagnosis criteria are not the same for any country in the world
+>- Diagnoses can be expensive to detect, which makes PMOS a severely undiagnosed syndrome
