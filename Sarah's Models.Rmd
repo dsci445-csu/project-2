@@ -44,7 +44,7 @@ PCOS_testing <- testing(PCOS_splits)
 
 ## Why LASSO?
 
-Least absolute shrinkage and selection operator (LASSO) is a method used for regression and classification that constrains its predictors, reducing variance in the model. The coefficients of this model minimize $\sum_{i=1}^{n} (y_i - \beta_0 -\sum_{j=1}^{n} \beta_jx_{ij})^2 + \lambda\sum_{j=1}^{p}|\beta_j|$ , where $\lambda$ is a penalty that shrinks the coeffiencts towards 0. This allows for feature selection, eliminating redundant predictors. Although this does slightly increase the bias of the model, it does reduce the variance, which is crucial for creating a model that is more generalizable. Because feature selection also shrinks the size of the model, it allows for greater interpretability than a model that retains all predictors.
+Least absolute shrinkage and selection operator (LASSO) is a method used for regression and classification that constrains its predictors, reducing variance in the model. The coefficients of this model minimize $\sum_{i=1}^{n} (y_i - \beta_0 -\sum_{j=1}^{n} \beta_jx_{ij})^2 + \lambda\sum_{j=1}^{p}|\beta_j|$ , where $\lambda$ is a penalty that shrinks the coefficients towards 0. This allows for feature selection, eliminating redundant predictors. Although this does slightly increase the bias of the model, it does reduce the variance, which is crucial for creating a model that is more generalizable. Because feature selection also shrinks the size of the model, it allows for greater interpretability than a model that retains all predictors.
 
 ## Building a Model with LASSO
 
