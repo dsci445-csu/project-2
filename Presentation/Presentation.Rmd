@@ -35,11 +35,29 @@ p.caption, figcaption {
 ## Motivation 
 
 >- Polyendocrine Metabolic Ovarian Syndrome (**PMOS**) **affects roughly 10% of women worldwide**
->- Diagnosis **criteria are not the same** for any country in the world
->- **Diagnoses can be expensive to detect**, which makes PMOS a severely under-diagnosed syndrome
+>- Diagnosis **criteria are not consistent**
+>- **Expensive to detect**, which makes PMOS a severely under-diagnosed syndrome
 
 ```{r, echo=FALSE, out.width="40%", fig.cap="PCOS to PMOS (image from https://embracingnutrition.co.uk/)", fig.align='center'}
 knitr::include_graphics("pcos-pmos.webp")
 ```
 
+## Motivation
+
+**Current criteria:**
+
+>- Periods with irregular cycles
+>- Ovaries presenting cysts
+>- Hyperandrogenism (e.g. acne and hair growth)
+
+But **symptoms/presentations vary greatly across women** and sometimes these symptoms are the **result of a different condition**
+
+## Our Goal
+Use various machine learning techniques to figure out which symptoms (and models) **best predict the diagnosis of PMOS**
+
+**Our models:**
+
+>- LASSO
+>- GAMS
+>- Trees
 
