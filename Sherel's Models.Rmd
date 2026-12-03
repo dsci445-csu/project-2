@@ -1,0 +1,25 @@
+---
+title: "Sherel's Models"
+output: pdf_document
+---
+
+data:
+
+```{r}
+pcos_data<-read.csv("PCOS.csv")
+```
+
+
+GAM's 
+
+```{r}
+
+```
+
+Interpretations:
+
+
+```{r}
+
+```
+
