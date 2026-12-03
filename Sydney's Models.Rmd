@@ -1,0 +1,82 @@
+---
+title: "Sydney's Models"
+author: "Sydney Gansberg"
+date: "2026-12-03"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+```{r}
+## Data Cleaning
+library(tidyverse)
+library(tidymodels)
+
+PCOS_csv <- read.csv("PCOS.csv")
+
+PCOS_cleaned <- PCOS_csv|>
+  mutate(
+    # fix extra period typo
+    II.beta.HCG.mIU.mL. = replace(II.beta.HCG.mIU.mL., 124, "1.99"),
+    # make strings numeric
+        II.beta.HCG.mIU.mL. = as.numeric(II.beta.HCG.mIU.mL.),
+    AMH.ng.mL. = as.numeric(AMH.ng.mL.),
+    # changing columns to categories
+    across(c(Blood.Group, Cycle.R.I., Weight.gain.Y.N.,
+             hair.growth.Y.N., Skin.darkening..Y.N., Hair.loss.Y.N.,
+             Pimples.Y.N., Fast.food..Y.N., Reg.Exercise.Y.N.),
+           as.factor),
+    PCOS = as.factor(PCOS..Y.N.)
+  ) |>
+  select(-PCOS..Y.N., -Sl..No, -Patient.File.No.) |>
+  drop_na()
+
+nrow(PCOS_cleaned)
+```
+
+```{r}
+## Train/Test Split
+# Split data into a 75/25 to match other group members so models can be compared to each other
+
+library(rsample)
+set.seed(445)
+PCOS_splits <- initial_split(PCOS_cleaned, prop = 0.75)
+PCOS_training <- training(PCOS_splits)
+PCOS_testing <- testing(PCOS_splits)
+# change made after running model - only one patient in the training data had a cycle code of 5, making the coefficient unreliable, with a standard error of 883. 
+PCOS_training <- PCOS_training |> filter(Cycle.R.I. != "5") |> droplevels()
+PCOS_testing <- PCOS_testing |> droplevels()
+```
+
+```{r}
+## Feature selection
+# Used stepwise logistic regression to choose predictors of PCOS. Did both forward and backward selection. Did not do best subset selection because the number of possible models with this many predictors was WAY too large 
+
+full_model <- glm(PCOS~., data = PCOS_training, family = binomial)
+null_model <- glm(PCOS~1, data = PCOS_training, family = binomial)
+
+forward_model <- stats::step(null_model, scope = formula(full_model), direction = "forward", trace=0)
+backward_model <- stats::step(full_model, direction = "backward", trace=0)
+
+formula(forward_model)
+formula(backward_model)
+```
+Forward selection chose 11 predictors and backward selection chose 14. Both models included right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, LH level, years married, pulse rate and systolic blood pressure. Forward selection also chose endometrium thickness, while backward selection chose weight, heigh, BMI, and pregnancy status. Since the two methods agreed on 10 predictors, these appear to be fairly consistent choices for prediction PCOS. 
+
+```{r}
+## Test Set Performance 
+# predicted prob above 0.5 means PCOS (1)
+forward_pred <- as.numeric(predict(forward_model, PCOS_testing, type = "response")>0.5)
+backward_pred <- as.numeric(predict(backward_model, PCOS_testing, type = "response")>0.5)
+
+# tables of predicted vs actual
+table(forward_pred, PCOS_testing$PCOS)
+table(backward_pred, PCOS_testing$PCOS)
+
+#accuracy 
+mean(forward_pred == PCOS_testing$PCOS)
+mean(backward_pred == PCOS_testing$PCOS)
+```
+On the 135 test patients, the forward model was 91.1% accurate and the backward model was 88.1% accurate. Both models correctly identified 37 of 41 patients with PCOS (~90%), but the forward model had fewer false positives (8 vs 12). The forward model is preferable because it had higher accuracy on the test data and used fewer predictors than the backward model, making the model slightly more straightforward to interpret. Unlike the forward model, the backward model did include weight, height, and BMI, but because these variables are extremely related to one another, their individual effects would likely be hard to separate.
