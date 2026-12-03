@@ -198,3 +198,20 @@ knitr::kable(
   align = c("l", "r")
 )
 ```
+
+
+
+## Why a Tree? 
+>- Tree models **segments the predictor space into simpler regions**, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs
+>- They are **simple to fit**, **simple to interpret** and, most importantly, the **results are easy to communicate to an outside viewer** (such as a doctor or a nurse in this case)
+>- A **Decision Tree** considers every single predictor (which in this case is **41**), which may make the whole goal of simpler interpretation harder to achieve, so...
+
+
+## Why Considering Pruning Tree?
+
+>- The goal of pruning is to **subselect a smaller tree from the bigger one**, that will yield us (hopefully) the lowest error rate
+>- use the **Cost Complexity Pruning** idea: we consider a sequence of trees indexed by a non-negative tuning parameter $\alpha$
+>- Using 10-fold CV to choose the exact level of complexity (chosen $\alpha=0.02424462$)
+```{r, echo=FALSE, out.width="50%", fig.cap="Pruned Tree Graph", fig.align='center'}
+knitr::include_graphics("tree_graph.png")
+```
