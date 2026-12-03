@@ -3,10 +3,35 @@ title: "Sherel's Models"
 output: pdf_document
 ---
 
+```{r}
+set.seed(44)
+library(ISLR) ## data package
+library(tidyverse) ## data manipulation
+library(tidymodels) ## tidy modeling
+library(knitr) ## tables
+```
+
+
 data:
 
+
 ```{r}
-pcos_data<-read.csv("PCOS.csv")
+PCOS_csv <- read_csv("PCOS.csv")
+
+  
+PCOS_cleaned <- PCOS_csv |>
+  # Force hormone columns to be numeric (turns strings like "a" into NA)
+  mutate(
+    `II beta-HCG(mIU/mL)` = suppressWarnings(as.numeric(`II beta-HCG(mIU/mL)`)),
+    `AMH(ng/mL)` = suppressWarnings(as.numeric(`AMH(ng/mL)`))
+  ) |>
+  drop_na()
+
+PCOS_cleaned$PCOS <- as.factor(PCOS_cleaned$`PCOS (Y/N)`)
+PCOS_cleaned$`PCOS (Y/N)` <- NULL
+PCOS_cleaned$`Sl. No` <- NULL
+PCOS_cleaned$`Patient File No.` <- NULL
+
 ```
 
 
