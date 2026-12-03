@@ -35,16 +35,18 @@ PCOS_cleaned$`Patient File No.` <- NULL
 ```
 
 
-GAM's 
-
-```{r}
-
-```
 
 Interpretations:
 
-
 ```{r}
 
 ```
 
+## Why use GAM's
+
+GAM's 
+```{r}
+
+```
+
+## Building a Model with GAM's
