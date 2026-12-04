@@ -234,13 +234,13 @@ Based on the estimated test classification accuracy/error (of around 9%), I woul
 - `Weight gain(Y/N)`: female respondents answered the question "Did you gain weight?" .\
   It is hard to stress enough the great advantage of trees which is science communication and its integration with the clinical decision system: having a readily and easily-accessible and -readable graph in screenings to hand out to doctors and patients alike, this can aid the diagnosis from the doctors' standpoint and encourage patients to do frequent screenings and do preventive care rather than just waiting for the symptoms to overweight their lives upside-down.
   
-  ## Why LASSO?
+## 2.2 Why LASSO?
 
 Least absolute shrinkage and selection operator (LASSO) is a method used for regression and classification that constrains its predictors, reducing variance in the model. The coefficients of this model minimize $\sum_{i=1}^{n} (y_i - \beta_0 -\sum_{j=1}^{n} \beta_jx_{ij})^2 + \lambda\sum_{j=1}^{p}|\beta_j|$ , where $\lambda$ is a penalty that shrinks the coefficients towards 0. This allows for feature selection, eliminating redundant predictors. Although this does slightly increase the bias of the model, it does reduce the variance, which is crucial for creating a model that is more generalizable. Because feature selection also shrinks the size of the model, it allows for greater interpretability than a model that retains all predictors.
 
-## Building a Model with LASSO
+## 2.2.1 Building a Model with LASSO
 
-### Selecting a Lambda
+### 2.2.2 Selecting a Lambda
 
 ```{r}
 lasso_recipe <- recipe(PCOS ~., data = PCOS_training)|>
@@ -269,11 +269,11 @@ autoplot(lasso_tuned)
 
 Selecting the best $\lambda$ is crucial for the LASSO model since it's responsible for shrinking the coefficients and selecting which predictors are important. Here, 10-fold cross validation was utilized to pick the optimal $\lambda$, and Figure \_\_\_ illustrates the greatest accuracy when $\lambda = 0.02222996$.
 
-## Selecting the Best Model
+## 2.2.3 Selecting the Best Model
 
 We then fit the model with this $\lambda$ and are able to assess the various predictors that are included and which are excluded. The model fitted with the $\lambda$ above maintained 16 of the original 41 predictors, the five most important being the number of follicles in the right ovary, and whether or not the patient experienced weight gain, hair growth, skin darkening, or an irregular menstrual cycle.
 
-### Predictors and What They Mean
+### 2.2.4 Predictors and What They Mean
 
 ```{r}
 best_lasso <- select_best(lasso_tuned, metric = "roc_auc")
@@ -296,7 +296,7 @@ kept_predictors
 dropped_predictors
 ```
 
-## Final Model Accuracy
+## 2.2.5 Final Model Accuracy
 
 ```{r}
 lasso_pred <- augment(final_lasso_fit, new_data = PCOS_testing)
@@ -308,6 +308,35 @@ lasso_metrics
 lasso_pred |>
   conf_mat(truth = PCOS, estimate = .pred_class)
 
+```
+
+
+# 2.3 Generalized Addittive Model (GAM)
+
+```{r, include=FALSE}
+
+log_spec <- logistic_reg()
+
+recipe_gam <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = 6)
+
+gam_wf <- workflow() |>
+  add_recipe(recipe_gam) |>
+  add_model(log_spec)
+gam_fit <- fit(gam_wf, data = PCOS_training)
+
+
+```
+
+
+
+## 2.3.1 Why a GAM?
+
+Since this relationship of predicted PCOS diagnosis and its predictors is most likely not linear, I figured it would be interesting to look at an extension of a standard logistic regression model. 
+
+## 2.3.2 Result from GAM
+```{r}
+augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
 
 # 3. Results
