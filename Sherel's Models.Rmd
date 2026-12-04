@@ -9,6 +9,7 @@ library(ISLR) ## data package
 library(tidyverse) ## data manipulation
 library(tidymodels) ## tidy modeling
 library(knitr) ## tables
+library(yardstick)
 ```
 
 
@@ -32,6 +33,28 @@ PCOS_cleaned$`PCOS (Y/N)` <- NULL
 PCOS_cleaned$`Sl. No` <- NULL
 PCOS_cleaned$`Patient File No.` <- NULL
 
+
+PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
+PCOS_training <- training(PCOS_splits)
+PCOS_testing <- testing(PCOS_splits)
+```
+```{r}
+
+log_spec <- logistic_reg()
+
+recipe_gam <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = 6)
+
+gam_wf <- workflow() |>
+  add_recipe(recipe_gam) |>
+  add_model(log_spec)
+gam_fit <- fit(gam_wf, data = PCOS_training)
+
+
+```
+
+```{r}
+augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
 
 
