@@ -138,7 +138,7 @@ mean(forward_pred == PCOS_testing$PCOS)
 mean(backward_pred == PCOS_testing$PCOS)
 ```
 
-On 135 test patients, the forward model was 91.1% accurate and the backward model was 88.1% accurate. Both models identified 37 of 41 patients with PCOS, though the forward model had fewer false positives than the backward model (8 vs. 12). Based on it's higher accuracy and fewer false positives, we prefer the forward model. 
+On 135 test patients, the forward model was 88.14% accurate and the backward model was 82.22% accurate. The forward model identified 33 of 41 patients PMOS and the backward model identified 30 of 41. Though the forward model had fewer false positives than the backward model (8 vs. 13). Based on it's higher accuracy and fewer false positives, we prefer the forward model. 
 
 ## 2.1.5 Limitations 
 
@@ -436,7 +436,7 @@ Based on the models we fit to predict a PMOS diagnosis based on the dataset we h
 
 | Model Name | Prediction Accuracy | Predictors Chosen/Used |
 |----------------|-----------------|------------------------|
-| Stepwise Selection (Forward) | $\approx 0.911$ | 10 |
+| Stepwise Selection (Forward) | $\approx 0.882$ | 11 |
 | LASSO | $\approx 0.889$ | 16 |
 | GAM | $\approx 0.881$ | 3 |
 | Tree (Pruned) | $\approx 0.911$ | 4 |
