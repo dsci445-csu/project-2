@@ -339,6 +339,53 @@ Since this relationship of predicted PCOS diagnosis and its predictors is most l
 augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
 
+# 2.4 Stepwise Feature Selection
+
+## 2.4.1 Why Stepwise Selection? 
+
+Stepwise selection searches for a smaller set of useful predictors without fitting every possible combination. Forward selection starts with a null model containing no predictors, and adds them one at a time. Conversely, backward selection starts with a full model containing all of the predictors. Because the outcome we are interested in is whether a patient has PCOS, we used logistic regression. For both forward and backward selection, AIC is the metric used to determine which predictors to add/remove from the model, as it rewards good fit and penalizes extra predictors. We choose not to use best subset feature selection because the number of possible models would have been too large due to the amount of predictors in the dataset. 
+
+## 2.4.2 Building the models 
+
+```{r, warning=FALSE}
+# Feature Selection
+full_model <- glm(PCOS~., data = PCOS_training, family = binomial)
+null_model <- glm(PCOS~1, data = PCOS_training, family = binomial)
+
+forward_model <- stats::step(null_model, scope = formula(full_model), direction = "forward", trace=0)
+backward_model <- stats::step(full_model, direction = "backward", trace=0)
+
+formula(forward_model)
+formula(backward_model)
+```
+
+## 2.4.3 Selected Predictors 
+
+Both methods selected right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, LH level, years married, pulse rate, and systolic blood pressure. This suggests that these predictors are fairly consistent choices for predicting PCOS. 
+
+## 2.4.4 Final Model Accuracy 
+
+```{r}
+## Test Set Performance 
+# predicted prob above 0.5 means PCOS (1)
+forward_pred <- as.numeric(predict(forward_model, PCOS_testing, type = "response")>0.5)
+backward_pred <- as.numeric(predict(backward_model, PCOS_testing, type = "response")>0.5)
+
+# tables of predicted vs actual
+table(forward_pred, PCOS_testing$PCOS)
+table(backward_pred, PCOS_testing$PCOS)
+
+#accuracy 
+mean(forward_pred == PCOS_testing$PCOS)
+mean(backward_pred == PCOS_testing$PCOS)
+```
+
+On 135 test patients, the forward model was 91.1% accurate and the backward model was 88.1% accurate. Both models identified 37 of 41 patients with PCOS, though the forward model had fewer false positives than the backward model (8 vs. 12). Based on it's higher accuracy and fewer false positives, we prfer the forward model. 
+
+## 2.4.5 Limitations 
+
+While fitting the models, R warned that some fitted probabilities were numerically 0 or 1. Due to this, the models' coefficients and standard errors should be interpreted cautiously. Additionally, it should be noted that because of potential multicollinearity in the predictors, stepwise selection can be sensitive, causing useful predictors to be excluded and noisy, non-useful predictors to be included. There is a risk of overfitting, and these models may not perform as well on a brand new set of data. 
+
 # 3. Results
 
 # Data Availability Statement
