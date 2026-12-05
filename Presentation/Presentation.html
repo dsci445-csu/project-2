@@ -3287,7 +3287,61 @@ PCOS to PMOS (image from <a href='https://embracingnutrition.co.uk/' title=''>ht
 Pruned Tree Graph
 
 </p></div></li>
-</ul></article></slide>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Results</h2></hgroup><article  id="results">
+
+<p>Here are the accuracy from the fitted models</p>
+
+<table class = 'rmdtable'>
+<col width="39.189189%" />
+<col width="28.378378%" />
+<col width="32.432432%" />
+<tr class="header">
+<th align="left">Model Name</th>
+<th align="center">Prediction Accuracy</th>
+<th align="center">Predictors Chosen/Used</th>
+</tr>
+<tr class="odd">
+<td align="left">Stepwise Selection (Forward)</td>
+<td align="center">\(\approx 0.911\)</td>
+<td align="center">10</td>
+</tr>
+<tr class="even">
+<td align="left">LASSO</td>
+<td align="center">\(\approx 0.889\)</td>
+<td align="center">16</td>
+</tr>
+<tr class="odd">
+<td align="left">GAM</td>
+<td align="center">\(\approx 0.881\)</td>
+<td align="center">3</td>
+</tr>
+<tr class="even">
+<td align="left">Tree (Pruned)</td>
+<td align="center">\(\approx 0.911\)</td>
+<td align="center">4</td>
+</tr>
+</table>
+
+</article></slide><slide class=""><hgroup><h2>Chosen Model why?: Pruned Tree</h2></hgroup><article  id="chosen-model-why-pruned-tree">
+
+<ul>
+<li>Highest <strong>accuracy</strong> in predicting PMOS diagnoses: 91.1%;</li>
+<li><strong>Easiest to present to the stakeholders</strong>: <em>doctors</em> getting a graphable/easy-to-access output and <em>women</em> that can preventative get ahead of a diagnosis!;</li>
+<li><strong>Lowest amount of predictors</strong> used:</li>
+<li><code>Follicle No. (R)</code>: the number of follicles counted in the respondent’s right ovary .</li>
+</ul>
+
+<ul class = 'build'>
+<li><code>Follicle No. (L)</code>: the number of follicles counted in the respondent’s left ovary .<br/></li>
+<li><code>hair growth(Y/N)</code>: female respondents answered the question &ldquo;Did you see your hair grow?&rdquo; .<br/></li>
+<li><code>Weight gain(Y/N)</code>: female respondents answered the question &ldquo;Did you gain weight?&rdquo; .<br/></li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Thanks for your attention</h2></hgroup><article  id="thanks-for-your-attention">
+
+<p>With \(\heartsuit\), Sydney, Sherel, Sarah, Nicola.</p></article></slide>
 
 
   <slide class="backdrop"></slide>

@@ -215,3 +215,48 @@ knitr::kable(
 ```{r, echo=FALSE, out.width="50%", fig.cap="Pruned Tree Graph", fig.align='center'}
 knitr::include_graphics("tree_graph.png")
 ```
+
+
+
+## Results 
+Here are the accuracy from the fitted models
+
+```{r, echo=FALSE}
+results_df <- data.frame(
+  `Model Name` = c(
+    "Stepwise Selection (Forward)",
+    "LASSO",
+    "GAM",
+    "Tree (Pruned)"
+  ),
+  `Prediction Accuracy` = c(
+    "$\\approx 0.911$",
+    "$\\approx 0.889$",
+    "$\\approx 0.881$",
+    "$\\approx 0.911$"
+  ),
+  `Predictors Chosen/Used` = c(10, 16, 3, 4),
+  check.names = FALSE
+)
+
+knitr::kable(results_df, align = c("l", "c", "c"), escape = FALSE)
+```
+
+## Chosen Model why?: Pruned Tree
+>- Highest **accuracy** in predicting PMOS diagnoses: 91.1%;
+>- **Easiest to present to the stakeholders**: *doctors* getting a graphable/easy-to-access output and *women* that can preventative get ahead of a diagnosis!;
+>- **Lowest amount of predictors** used: 
+- `Follicle No. (R)`: the number of follicles counted in the respondent's right ovary .
+
+- `Follicle No. (L)`: the number of follicles counted in the respondent's left ovary .\
+- `hair growth(Y/N)`: female respondents answered the question "Did you see your hair grow?" .\
+- `Weight gain(Y/N)`: female respondents answered the question "Did you gain weight?" .\
+
+
+## Thanks for your attention
+
+
+
+With $\heartsuit$, Sydney, Sherel, Sarah, Nicola. 
+
+
