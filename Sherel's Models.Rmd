@@ -12,13 +12,10 @@ library(knitr) ## tables
 library(yardstick)
 ```
 
-
 data:
-
 
 ```{r}
 PCOS_csv <- read_csv("PCOS.csv")
-
   
 PCOS_cleaned <- PCOS_csv |>
   # Force hormone columns to be numeric (turns strings like "a" into NA)
@@ -60,6 +57,8 @@ augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .p
 
 
 Interpretations:
+
+Since this relationship of predicted PCOS diagnosis and its predictors is most likely not linear, I figured it would be interesting to look at an extension of a standard logistic regression model.
 
 ```{r}
 
