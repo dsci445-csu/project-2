@@ -30,7 +30,8 @@ library(vip) ## bagging
 
 ```{r, include=FALSE}
 #cleaning the data and dividing it into training and test
-PCOS_csv <- read_csv("/data/accounts/fa26/nicolamalatestafa26/DSCI445/dsci445project/PCOS.csv")
+url <- "https://raw.githubusercontent.com/dsci445-csu/project-2/refs/heads/main/PCOS.csv"
+PCOS_csv <- read.csv(url, stringsAsFactors = FALSE, check.names = FALSE)
 PCOS_csv$`II beta-HCG(mIU/mL)`[124] <- 1.99 #the typo as "1.99."
 PCOS_csv <- PCOS_csv[-306, ]
 
