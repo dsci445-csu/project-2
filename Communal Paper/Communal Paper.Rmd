@@ -452,38 +452,32 @@ The dataset "Polycystic ovary syndrome (PCOS)" by Kottarathil, P. that we used c
 
 # 4. References
 
-Please double check for who has more experience than me with APA 7$^{th}$ edition citation, I used this website to help me out <https://www.mybib.com/tools/apa-citation-generator>.
-
-(Christ & Cedars, 2023)
-
 Christ, J. P., & Cedars, M. I. (2023). Current guidelines for diagnosing PCOS. Diagnostics, 13(6), Article 1113. <https://doi.org/10.3390/diagnostics13061113>
 
-(Elmannai et al., 2023)
+
 
 Elmannai, H., El-Rashidy, N., Mashal, I., Alohali, M. A., Farag, S., El-Sappagh, S., & Saleh, H. (2023). Polycystic ovary syndrome detection machine learning model based on optimized feature selection and explainable artificial intelligence. Diagnostics, 13(8), Article 1506. <https://doi.org/10.3390/diagnostics13081506>
 
-(Hdaib et al., 2022)
+
 
 Hdaib, D., Almajali, N., Alquran, H., Mustafa, W. A., Al-Azzawi, W., & Alkhayyat, A. (2022). Detection of polycystic ovary syndrome (PCOS) using machine learning algorithms. In 2022 5th International Conference on Engineering Technology and Its Applications (IICETA) (pp. 532–536). IEEE. <https://doi.org/10.1109/IICETA54559.2022.9888677>
 
-(Khan & Khare, 2026)
+
 
 Khan, I., & Khare, B. K. (2026). Diagnosis of polycystic ovary syndrome (PCOS) using TabNet and BiLSTM with attention model. Health Systems, 15(3), 207–222. <https://doi.org/10.1080/20476965.2025.2601099>
 
-(Kottarathil, 2023)
 
-(Maranhão et al., 2026)
 
 Maranhão, G. B. de A., Freitas, W. W. L., de Miranda, B. A., Lins, C. S., et al. (2026). Predicting polycystic ovary syndrome using statistical data integration and machine learning with low-cost information. Neural Computing and Applications, 38, Article 573. <https://doi.org/10.1007/s00521-026-12211-y>
 
-(Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group, 2004)
+
 
 Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group. (2004). Revised 2003 consensus on diagnostic criteria and long-term health risks related to polycystic ovary syndrome. Fertility and Sterility, 81(1), 19–25. <https://doi.org/10.1016/j.fertnstert.2003.10.004>
 
-(Teede et al., 2026)
+
 
 Teede, H. J., Khomami, M. B., Morman, R., Laven, J. S. E., Joham, A. E., Costello, M. F., et al. (2026). Polyendocrine metabolic ovarian syndrome, the new name for polycystic ovary syndrome: A multistep global consensus process. The Lancet. [https://doi.org/10.1016/S0140-6736(26)00717-8](https://doi.org/10.1016/S0140-6736(26)00717-8){.uri}
 
-(World Health Organization, 2026)
+
 
 World Health Organization. (2026, January 22). Polycystic ovary syndrome. <https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome>
