@@ -56,7 +56,7 @@ But **symptoms/presentations vary greatly across women** and sometimes these sym
 Use various machine learning techniques to figure out which symptoms (and models) **best predict the diagnosis of PMOS**
 
 **Our models:**
-
+>- Stepwise Selection
 >- LASSO
 >- GAMS
 >- Trees
@@ -70,7 +70,8 @@ Use various machine learning techniques to figure out which symptoms (and models
 
 One *crucial* aspect of LASSO is selecting a $\lambda$ which we can do using 10-fold cross validation.
 
-## Selecting $\lambda$ 
+In this case, our $\lambda = 0.02222996$.
+
 
 ```{r, include = FALSE}
 #libraries + reproducibility
@@ -137,7 +138,7 @@ lasso_tuned <- lasso_wf |>
 tune_grid(resamples = lasso_cv, grid = lasso_grid, metrics = metric_set(accuracy, roc_auc))
 ```
 
-```{r lasso-cv-plot, echo=FALSE, fig.width=9.5, fig.height=5, fig.align='center'}
+```{r lasso-cv-plot, echo=FALSE, fig.width=9.5, fig.height=5, fig.align='center', include = FALSE}
 autoplot(lasso_tuned) +
   theme_minimal(base_size = 14) +
   labs(
