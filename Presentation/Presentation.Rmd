@@ -34,9 +34,9 @@ p.caption, figcaption {
 
 ## Motivation 
 
->- Polyendocrine Metabolic Ovarian Syndrome (**PMOS**) **affects roughly 10% of women worldwide**
->- Diagnosis **criteria are not consistent**
->- **Expensive to detect**, which makes PMOS a severely under-diagnosed syndrome
+>- Polyendocrine Metabolic Ovarian Syndrome (**PMOS**) **affects roughly 10% of women worldwide**;
+>- Diagnosis **criteria are not consistent** (used to use Rotterdam Criteria, too old);
+>- **Expensive to detect**, which makes PMOS a severely under-diagnosed syndrome.
 
 ```{r, echo=FALSE, out.width="40%", fig.cap="PCOS to PMOS (image from https://embracingnutrition.co.uk/)", fig.align='center'}
 knitr::include_graphics("pcos-pmos.webp")
@@ -202,17 +202,17 @@ knitr::kable(
 
 
 ## Why a Tree? 
->- Tree models **segments the predictor space into simpler regions**, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs
->- They are **simple to fit**, **simple to interpret** and, most importantly, the **results are easy to communicate to an outside viewer** (such as a doctor or a nurse in this case)
+>- Tree models **segments the predictor space into simpler regions**, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs;
+>- They are **simple to fit**, **simple to interpret** and, most importantly, the **results are easy to communicate to an outside viewer** (such as a doctor or a nurse in this case);
 >- A **Decision Tree** considers every single predictor (which in this case is **41**), which may make the whole goal of simpler interpretation harder to achieve, so...
 
 
 ## Why Considering Pruning Tree?
 
->- The goal of pruning is to **subselect a smaller tree from the bigger one**, that will yield us (hopefully) the lowest error rate
->- use the **Cost Complexity Pruning** idea: we consider a sequence of trees indexed by a non-negative tuning parameter $\alpha$
->- Using 10-fold CV to choose the exact level of complexity (chosen $\alpha=0.02424462$)
-```{r, echo=FALSE, out.width="50%", fig.cap="Pruned Tree Graph", fig.align='center'}
+>- The goal of pruning is to **subselect a smaller tree from the bigger one**, that will yield us (hopefully) the lowest error rate;
+>- Use the **Cost Complexity Pruning** idea: we consider a sequence of trees indexed by a non-negative tuning parameter $\alpha$;
+>- Using 10-fold CV to choose the exact level of complexity (chosen $\alpha=0.02424462$).
+```{r, echo=FALSE, out.width="50%", fig.cap="Final Pruned Tree Graph", fig.align='center'}
 knitr::include_graphics("tree_graph.png")
 ```
 
@@ -242,7 +242,7 @@ results_df <- data.frame(
 knitr::kable(results_df, align = c("l", "c", "c"), escape = FALSE)
 ```
 
-## Chosen Model why?: Pruned Tree
+## Chosen Model: Pruned Tree, why?
 >- Highest **accuracy** in predicting PMOS diagnoses: 91.1%;
 >- **Easiest to present to the stakeholders**: *doctors* getting a graphable/easy-to-access output and *women* that can preventative get ahead of a diagnosis!;
 >- **Lowest amount of predictors** used: 
