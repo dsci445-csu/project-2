@@ -146,15 +146,13 @@ While fitting the models, R warned that some fitted probabilities were numerical
 
 
 
-## 2.2 Why LASSO?
-
-Least absolute shrinkage and selection operator (LASSO) is a method used for regression and classification that constrains its predictors, reducing variance in the model. The coefficients of this model minimize $\sum_{i=1}^{n} (y_i - \beta_0 -\sum_{j=1}^{n} \beta_jx_{ij})^2 + \lambda\sum_{j=1}^{p}|\beta_j|$ , where $\lambda$ is a penalty that shrinks the coefficients towards 0. This allows for feature selection, eliminating redundant predictors. Although this does slightly increase the bias of the model, it does reduce the variance, which is crucial for creating a model that is more generalizable. Because feature selection also shrinks the size of the model, it allows for greater interpretability than a model that retains all predictors.
-
-## 2.2.1 Building a Model with LASSO
+## 2.2 LASSO
+## 2.1.1 Why LASSO?
+|     Least absolute shrinkage and selection operator (LASSO) is a method used for regression and classification that constrains its predictors, reducing variance in the model. The coefficients of this model minimize $\sum_{i=1}^{n} (y_i - \beta_0 -\sum_{j=1}^{n} \beta_jx_{ij})^2 + \lambda\sum_{j=1}^{p}|\beta_j|$ , where $\lambda$ is a penalty that shrinks the coefficients towards 0. This allows for feature selection, eliminating redundant predictors. Although this does slightly increase the bias of the model, it does reduce the variance, which is crucial for creating a model that is more generalizable. Because feature selection also shrinks the size of the model, it allows for greater interpretability than a model that retains all predictors.
 
 ### 2.2.2 Selecting a Lambda
 
-```{r}
+```{r include= FALSE}
 lasso_recipe <- recipe(PCOS ~., data = PCOS_training)|>
   step_normalize(all_numeric_predictors())|>
   step_dummy(all_nominal_predictors(), -all_outcomes())
@@ -176,18 +174,28 @@ lasso_cv <- vfold_cv(PCOS_training, v = 10)
 lasso_tuned <- lasso_wf |>
   tune_grid(resamples = lasso_cv, grid = lasso_grid, metrics = metric_set(accuracy, roc_auc))
 
-autoplot(lasso_tuned)
 ```
 
-Selecting the best $\lambda$ is crucial for the LASSO model since it's responsible for shrinking the coefficients and selecting which predictors are important. Here, 10-fold cross validation was utilized to pick the optimal $\lambda$, and Figure \_\_\_ illustrates the greatest accuracy when $\lambda = 0.02222996$.
+```{r, echo=FALSE}
+autoplot(lasso_tuned) +
+  theme_minimal(base_size = 14) +
+  labs(
+    title = "Model Performance Across Regularization Penalties",
+    subtitle = "10-fold cross-validation evaluating Accuracy and ROC AUC",
+    x = expression(paste("Penalty (", lambda, ")")),
+    y = "Metric Estimate"
+  )
+
+
+```
+
+|     Selecting the best $\lambda$ is crucial for the LASSO model since it's responsible for shrinking the coefficients and selecting which predictors are important. Here, 10-fold cross validation was utilized to pick the optimal $\lambda$, which achieved the greatest accuracy when $\lambda = 0.02222996$.
 
 ## 2.2.3 Selecting the Best Model
 
-We then fit the model with this $\lambda$ and are able to assess the various predictors that are included and which are excluded. The model fitted with the $\lambda$ above maintained 16 of the original 41 predictors, the five most important being the number of follicles in the right ovary, and whether or not the patient experienced weight gain, hair growth, skin darkening, or an irregular menstrual cycle.
+|     We then fit the model with this $\lambda$ and allowing us assess which predictors that are included and excluded. The model fitted with the $\lambda$ above maintained 16 of the original 41 predictors, the five most important being the number of follicles in the right ovary, and whether or not the patient experienced weight gain, hair growth, skin darkening, or an irregular menstrual cycle. Interestingly, these predictors overlap substantially with the original criteria for the diagnosis of PMOS, suggesting that the original diagnostic criteria have merit and should be heavily considered.
 
-### 2.2.4 Predictors and What They Mean
-
-```{r}
+```{r, include = FALSE}
 best_lasso <- select_best(lasso_tuned, metric = "roc_auc")
 best_lasso
 
@@ -204,13 +212,39 @@ kept_predictors <- lasso_coefficients |>
 dropped_predictors <- lasso_coefficients |>
   filter(estimate == 0)
 
-kept_predictors
-dropped_predictors
+term_labels <- c(
+  "Follicle No. (R)" = "Right ovary follicle count",
+  "Weight gain(Y/N)" = "Weight gain",
+  "hair growth(Y/N)" = "Hair growth (hirsutism)",
+  "Skin darkening (Y/N)" = "Skin darkening",
+  "Cycle(R/I)_I" = "Irregular menstrual cycle"
+)
+
+
+lasso_slide_table <- kept_predictors |>
+  arrange(desc(abs(estimate))) |>
+  slice_head(n = 5) |>
+  mutate(
+    clean_term = term |>
+      str_remove("_X1$") |>
+      str_remove("\\(Y/N\\)") |>
+      str_squish() |>
+      str_to_sentence()
+  ) |>
+  transmute(
+    Predictor = recode(clean_term, !!!term_labels, .default = clean_term),
+    Slope = round(estimate, 3)
+  )
 ```
 
-## 2.2.5 Final Model Accuracy
+```{r lasso-summary-table, echo=FALSE}
+knitr::kable(
+  lasso_slide_table,
+  align = c("l", "r")
+)
+```
 
-```{r}
+```{r, include=FALSE}
 lasso_pred <- augment(final_lasso_fit, new_data = PCOS_testing)
 
 lasso_metrics <- metric_set(accuracy, roc_auc)(lasso_pred, truth = PCOS, estimate = .pred_class, .pred_1)
