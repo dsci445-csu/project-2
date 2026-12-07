@@ -76,24 +76,21 @@ PCOS -- Polycystic Ovarian Syndrome.
 
 |     Polyendocrine Metabolic Ovarian Syndrome (PMOS), previously known as Polycystic Ovarian Syndrome (PCOS), is hormonal condition affecting roughly 10% of women worldwide, especially in their fertile years (Teede et al., 2026; World Health Organization, 2026). The name changed recently after a medical consensus regarding the nature of the causes of PMOS, moving from focusing solely on the ovaries' cysts to a more holistic viewpoint (Teede et al., 2026). 
 
-|     The diagnosing criterion was developed by 27 experts in the Netherlands in 2003, and requires patients to meet at least two of the following criteria (Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group, 2004): periods with irregular cycles, ovaries presenting polycysts in ultrasound images, and hyperandrogenism (e.g. acne and extra hair).
+|     The diagnostic criteria was developed by 27 experts in the Netherlands in 2003, and requires patients to meet at least two of the following criteria (Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group, 2004): periods with irregular cycles, ovaries presenting polycysts in ultrasound images, and hyperandrogenism (e.g. acne and extra hair).
 
 |     While these criteria, especially the first and last, are easily verifiable without expensive medical machinery, they are not shared universally by the medical community (Hdaib et al., 2022). The validity of this criteria is also inconsistent as we see rising cases of false negative and positive diagnoses (Christ & Cedars, 2023).
 
 |     Now more than ever there is a pressing need for more accurate, inexpensive diagnosis with more than 70% of cases remaining undiagnosed or misdiagnosed (World Health Organization, 2026). Machine learning (ML) has the potential to support PMOS diagnosis, aiding doctors and patients in their pursuit of answers.
 
-We are going to explore and try to give a meaningful impact to this syndrome's prevention and correct diagnosis by using a dataset coming from Kaggle called Polycystic ovary syndrome (PCOS), collected in 2020 from 10 hospitals in Kerala, India (Kottarathil, 2023).
+|     Using a Kaggle dataset, Polycystic ovary syndrome (PCOS), that collected data from 10 hospitals in Kerela, India, we intend to explore symptoms and contributing factors to this syndrome to better understand possible ways to improve diagnostic criteria (Kottarathil, 2023).
 
-After cleaning the dataset for missing values, deleting indexing columns, and after making sure to have treated numeric predictors as such, factor ones and character ones as such, we examined the dataset that contains 43 total variables.
-
-The dataset consists of a binary variable (that we will treat throughout this paper as our response) of `PCOS`, coded as 1 if they have been diagnosed with the syndrome and 0 if they have not.
-
-The remaining variables, and especially the most important ones, will be discussed in the paper based on their importance.
+|     After cleaning the dataset of missing values, deleting indexing columns, and ensuring numeric predictors were treated correctly, the dataset was left with 43 total variables. One of these variables, `PCOS`, was coded as 1 if a patient was diagnosed with the syndrome and 0 if they were not diangosed. This variable will be treated throughout this paper as the response variable, which we will attempt to predict using various methods. The remaining variables, and especially the most important ones, will be discussed in the paper based on their importance.
 
 # 2. Methodology
 
-In order to aid the science community, and in particular women and doctors from both sides to help with the diagnosis and with the prevention, we experimented various ML methods to help convey an accurate diagnosis, that could be the most comfortable (no invasive unneeded checks) and straightforward possible (Khan & Khare, 2026). At the same time, we acknowledge that PMOS is a syndrome for which research focus has been put only in the last few decades and that the ongoing medical research regarding its causes and symptoms may reveal aspects that were not collected by the dataset (Kottarathil, 2023).\
-The protocol assumed for hyperparameters tuning spans from 5- to 10-fold Cross Validation (CV), while the training/test split happened with 75%/25% split.
+|     In order to aid the scientific community, especially women and physicians to help with PMOS diagnosis and treatment, we experimented with various ML methods to evaluate accurate diagnostic criteria, that could be the more comfortable (no invasive unneeded checks) and as straightforward as possible (Khan & Khare, 2026). With that in mind, we acknowledge that PMOS is an under-researched syndrome that has only become a point of focus in the past few decades, and ongoing medical research regarding its etiology, symptomatology, and course may reveal aspects which the dataset did not capture.(Kottarathil, 2023).
+
+|     The protocol assumed for hyperparameters tuning spans from 5- to 10-fold Cross Validation (CV), while the training/test split happened with 75%/25% split.
 
 
 
@@ -191,9 +188,9 @@ autoplot(lasso_tuned) +
 
 |     Selecting the best $\lambda$ is crucial for the LASSO model since it's responsible for shrinking the coefficients and selecting which predictors are important. Here, 10-fold cross validation was utilized to pick the optimal $\lambda$, which achieved the greatest accuracy when $\lambda = 0.02222996$.
 
-## 2.2.3 Selecting the Best Model
+## 2.2.3 The Best Model
 
-|     We then fit the model with this $\lambda$ and allowing us assess which predictors that are included and excluded. The model fitted with the $\lambda$ above maintained 16 of the original 41 predictors, the five most important being the number of follicles in the right ovary, and whether or not the patient experienced weight gain, hair growth, skin darkening, or an irregular menstrual cycle. Interestingly, these predictors overlap substantially with the original criteria for the diagnosis of PMOS, suggesting that the original diagnostic criteria have merit and should be heavily considered.
+|     We then fit the model with this $\lambda$ and allowing us assess which predictors that are included and excluded. The model fitted with the $\lambda$ above maintained 16 of the original 41 predictors, the five most important being the number of follicles in the right ovary, and whether or not the patient experienced weight gain, hair growth, skin darkening, or an irregular menstrual cycle. Interestingly, these predictors overlap substantially with the original criteria for the diagnosis of PMOS, suggesting that the original diagnostic criteria have merit and maintained.
 
 ```{r, include = FALSE}
 best_lasso <- select_best(lasso_tuned, metric = "roc_auc")
