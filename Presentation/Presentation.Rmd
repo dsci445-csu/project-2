@@ -56,10 +56,36 @@ But **symptoms/presentations vary greatly across women** and sometimes these sym
 Use various machine learning techniques to figure out which symptoms (and models) **best predict the diagnosis of PMOS**
 
 **Our models:**
-
+>- Stepwise Selection
 >- LASSO
 >- GAMS
 >- Trees
+
+## Why Stepwise Selection? 
+
+>- **Goal:** Find a smaller set of key predictors for PMOS
+>- **Why stepwise?** Best subset selection would require fitting over 2 trillion models, which is highly impractical
+>- **Forward selection:** Start with no predictors and add the best predictor to the model at each step
+>- **Backward selection:** Start with all predictors and remove the weakest predictor from the model at each step
+>- **AIC:** Scores each model. Rewards fit and penalizes for extra predictors
+
+## Results: Forward vs. Backward 
+
+**Both methods chose:** right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, AMH, number of abortions, pulse rate, and diastolic BP. 
+
+```{r, echo= FALSE}
+stepwise_df <- data.frame(
+  Metric = c("Test accuracy", "PCOS cases caught (of 41)", "False positives (of 94)"),
+  Forward = c("$\\approx 0.881$", "33", "8"),
+  Backward = c("$\\approx 0.822$", "30", "13"),
+  check.names = FALSE
+)
+
+knitr::kable(stepwise_df, align = c("l", "c", "c"), escape = FALSE)
+```
+
+
+>- We preferred the forward model, as it had higher accuracy and fewer false positives. It also had fewer predictors (11 vs. 20), which makes it more interpretable. 
 
 ## Why LASSO?
 
@@ -70,7 +96,8 @@ Use various machine learning techniques to figure out which symptoms (and models
 
 One *crucial* aspect of LASSO is selecting a $\lambda$ which we can do using 10-fold cross validation.
 
-## Selecting $\lambda$ 
+In this case, our $\lambda = 0.02222996$.
+
 
 ```{r, include = FALSE}
 #libraries + reproducibility
@@ -137,7 +164,7 @@ lasso_tuned <- lasso_wf |>
 tune_grid(resamples = lasso_cv, grid = lasso_grid, metrics = metric_set(accuracy, roc_auc))
 ```
 
-```{r lasso-cv-plot, echo=FALSE, fig.width=9.5, fig.height=5, fig.align='center'}
+```{r lasso-cv-plot, echo=FALSE, fig.width=9.5, fig.height=5, fig.align='center', include = FALSE}
 autoplot(lasso_tuned) +
   theme_minimal(base_size = 14) +
   labs(
@@ -230,12 +257,12 @@ results_df <- data.frame(
     "Tree (Pruned)"
   ),
   `Prediction Accuracy` = c(
-    "$\\approx 0.911$",
+    "$\\approx 0.882$",
     "$\\approx 0.889$",
     "$\\approx 0.881$",
     "$\\approx 0.911$"
   ),
-  `Predictors Chosen/Used` = c(10, 16, 3, 4),
+  `Predictors Chosen/Used` = c(11, 16, 3, 4),
   check.names = FALSE
 )
 
