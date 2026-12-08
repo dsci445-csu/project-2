@@ -3215,6 +3215,47 @@ PCOS to PMOS (image from <a href='https://embracingnutrition.co.uk/' title=''>ht
 
 <p><strong>Our models:</strong> &gt;- Stepwise Selection &gt;- LASSO &gt;- GAMS &gt;- Trees</p>
 
+</article></slide><slide class=""><hgroup><h2>Why Stepwise Selection?</h2></hgroup><article  id="why-stepwise-selection">
+
+<ul>
+<li><strong>Goal:</strong> Find a smaller set of key predictors for PMOS</li>
+<li><strong>Why stepwise?</strong> Best subset selection would require fitting over 2 trillion models, which is highly impractical</li>
+<li><strong>Forward selection:</strong> Start with no predictors and add the best predictor to the model at each step</li>
+<li><strong>Backward selection:</strong> Start with all predictors and remove the weakest predictor from the model at each step</li>
+<li><strong>AIC:</strong> Scores each model. Rewards fit and penalizes for extra predictors</li>
+</ul>
+
+</article></slide><slide class=""><hgroup><h2>Results: Forward vs. Backward</h2></hgroup><article  id="results-forward-vs.-backward">
+
+<p><strong>Both methods chose:</strong> right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, AMH, number of abortions, pulse rate, and diastolic BP.</p>
+
+<table class = 'rmdtable'>
+<tr class="header">
+<th align="left">Metric</th>
+<th align="center">Forward</th>
+<th align="center">Backward</th>
+</tr>
+<tr class="odd">
+<td align="left">Test accuracy</td>
+<td align="center">\(\approx 0.881\)</td>
+<td align="center">\(\approx 0.822\)</td>
+</tr>
+<tr class="even">
+<td align="left">PCOS cases caught (of 41)</td>
+<td align="center">33</td>
+<td align="center">30</td>
+</tr>
+<tr class="odd">
+<td align="left">False positives (of 94)</td>
+<td align="center">8</td>
+<td align="center">13</td>
+</tr>
+</table>
+
+<ul>
+<li>We preferred the forward model, as it had higher accuracy and fewer false positives. It also had fewer predictors (11 vs. 20), which makes it more interpretable.</li>
+</ul>
+
 </article></slide><slide class=""><hgroup><h2>Why LASSO?</h2></hgroup><article  id="why-lasso">
 
 <ul>
@@ -3296,8 +3337,8 @@ Final Pruned Tree Graph
 </tr>
 <tr class="odd">
 <td align="left">Stepwise Selection (Forward)</td>
-<td align="center">\(\approx 0.911\)</td>
-<td align="center">10</td>
+<td align="center">\(\approx 0.882\)</td>
+<td align="center">11</td>
 </tr>
 <tr class="even">
 <td align="left">LASSO</td>

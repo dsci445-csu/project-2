@@ -116,7 +116,7 @@ formula(backward_model)
 
 ## 2.1.3 Selected Predictors 
 
-Both methods selected right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, LH level, years married, pulse rate, and systolic blood pressure. This suggests that these predictors are fairly consistent choices for predicting PCOS. 
+Both methods selected right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, AMH, number of abortions, pulse rate, and diastolic blood pressure. This suggests that these predictors are fairly consistent choices for predicting PCOS. 
 
 ## 2.1.4 Final Model Accuracy 
 
