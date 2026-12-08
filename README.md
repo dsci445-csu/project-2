@@ -1,5 +1,4 @@
-# project-2
-Group 2 ($3S^N$) Project for DSCI445 @ CSU
+# Group 2 ($3S^N$) Project for DSCI445 @ CSU
 
 
 Hi Andee,  
