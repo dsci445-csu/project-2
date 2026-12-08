@@ -270,17 +270,21 @@ knitr::kable(results_df, align = c("l", "c", "c"), escape = FALSE)
 ```
 
 ## Chosen Model: Pruned Tree, why?
+<div style="font-size: 21px; line-height: 1.5;">
 >- Highest **accuracy** in predicting PMOS diagnoses: 91.1%;
->- **Easiest to present to the stakeholders**: *doctors* getting a graphable/easy-to-access output and *women* that can preventative get ahead of a diagnosis!;
+>- **Easiest to present to the stakeholders**: *doctors* getting a graphable/easy-to-access output and *women* that can preventatively get ahead of a diagnosis!;  
+>- **Limitations**: PMOS should be seen as a holistic health condition, not just a matter of predicting an outcome.  We hope a simple representation of a model like this pruned tree can help **prevention**;  
+
 >- **Lowest amount of predictors** used: 
 - `Follicle No. (R)`: the number of follicles counted in the respondent's right ovary .
 
 - `Follicle No. (L)`: the number of follicles counted in the respondent's left ovary .\
 - `hair growth(Y/N)`: female respondents answered the question "Did you see your hair grow?" .\
-- `Weight gain(Y/N)`: female respondents answered the question "Did you gain weight?" .\
+- `Weight gain(Y/N)`: female respondents answered the question "Did you gain weight?" .\  
+ 
+</div>
 
-
-## Thanks for your attention
+## Thanks for your attention! Questions?
 
 With care by: Sydney, Sherel, Sarah, and Nicola.  
 
