@@ -227,7 +227,7 @@ knitr::kable(
 )
 ```
 
-
+>- Accuracy: 0.889
 
 ## Why a Tree? 
 >- Tree models **segments the predictor space into simpler regions**, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs;
