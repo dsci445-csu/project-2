@@ -12,8 +12,7 @@ output:
     logo: CSU_logo.jpg
 ---
 
-<div class="red2">
-This text is red
+
 
 <style>
 slides > slide:not(.nobackground):before {
@@ -24,11 +23,12 @@ slides > slide:not(.nobackground):before {
   bottom: 20px;
   left: 20px;
   z-index: 10;
+
 }
 
 p.caption, figcaption {
   font-size: 14px;
-  color: #555555;
+  color: #555555\;
   margin-top: 4px;
 }
 </style>
@@ -333,4 +333,4 @@ Teede, H. J., Khomami, M. B., Morman, R., Laven, J. S. E., Joham, A. E., Costell
 
 World Health Organization. (2026, January 22). *Polycystic ovary syndrome*. <https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome>
 
-</div>
+
