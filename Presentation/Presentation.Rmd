@@ -237,9 +237,9 @@ Model Accuracy: 0.889
 >- Greater **interpretability** (important for doctors)
 
 
-One *crucial* aspect of GAMs is selecting a $\lambda$ which we can do using 10-fold cross validation.
+One *crucial* aspect of GAMs.
 
-In this case, our $\lambda = 0.02222996$.
+In this case, .
 
 
 ## Why a Tree? 
