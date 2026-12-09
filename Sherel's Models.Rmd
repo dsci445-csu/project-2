@@ -38,6 +38,8 @@ PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
 PCOS_training <- training(PCOS_splits)
 PCOS_testing <- testing(PCOS_splits)
 ```
+
+
 ```{r}
 
 log_spec <- logistic_reg()
@@ -48,6 +50,7 @@ recipe_gam <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight ga
 gam_wf <- workflow() |>
   add_recipe(recipe_gam) |>
   add_model(log_spec)
+
 gam_fit <- fit(gam_wf, data = PCOS_training)
 
 ```
@@ -55,7 +58,39 @@ gam_fit <- fit(gam_wf, data = PCOS_training)
 ```{r}
 augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
+```{r}
+recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
+                     data = PCOS_training)
 
+lin_wf <- workflow() |> add_recipe(recipe_lin) |> add_model(log_spec)
+
+folds <- vfold_cv(PCOS_training, v = 10, repeats = 5, strata = PCOS)
+mset  <- metric_set(roc_auc, accuracy, kap, mn_log_loss)
+
+res_lin <- fit_resamples(lin_wf, folds, metrics = mset)
+res_ns  <- fit_resamples(gam_wf, folds, metrics = mset)
+
+
+collect_metrics(res_ns)
+```
+```{r}
+collect_metrics(res_lin)
+```
+
+```{r}
+recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
+                      data = PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = tune())
+
+tune_wf <- workflow() |> add_recipe(recipe_tune) |> add_model(log_spec)
+
+tuned <- tune_grid(tune_wf, folds,
+                   grid = tibble(deg_free = 1:6),
+                   metrics = mset)
+autoplot(tuned)
+```
+
+Tuning the spline degrees of freedom (1 to 6) showed no improvement over a linear term; cross-validated AUC and log loss were best at df = 1, so follicle count was modeled linearly.
 
 
 ## 2.3.1 Why a GAM?
