@@ -12,6 +12,8 @@ output:
     logo: CSU_logo.jpg
 ---
 
+<div class="red2">
+This text is red
 
 <style>
 slides > slide:not(.nobackground):before {
@@ -232,6 +234,7 @@ Model Accuracy: 0.889
 
 ## Why GAMs?
 
+
 >- **fill in** (originally 41 predictors)
 >- Reduces the variance (makes model **more generalizable**)
 >- Greater **interpretability** (important for doctors)
@@ -309,6 +312,7 @@ knitr::include_graphics("final_slide.jpg")
 ```
 
 
+</div>
 ## References
 
 <div style="font-size: 14.5px; line-height: 1.25;">
