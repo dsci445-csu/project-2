@@ -38,6 +38,152 @@ PCOS_testing <- testing(PCOS_splits)
 ```
 
 
+
+
+
+## Why a Generalized Additive model (GAM)?
+
+ 
+GAM's are utilized to model and test non-linearity while avoiding making a guess at the shape of the data initially. Since GAMs gain the shape from the data their is no need to specify transforms. Can look more closely at the behavior of a feature within the data it would be interesting to look at an extension of a standard logistic regression model with flexibility. 
+
+Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature Follicle No. R acts linearly.  
+
+## The GAM 
+
+```{r}
+gam_spec <- gen_additive_mod() |>
+  set_engine("mgcv") |>
+  set_mode("classification")
+pcos_training <- clean_names(PCOS_training)
+pcos_testing <- clean_names(PCOS_testing)
+
+
+gam_fit <- gam_spec |>
+  fit(pcos~s(follicle_no_r) + hair_growth_y_n + weight_gain_y_n, data = pcos_training)
+gam_fit
+```
+
+## Model fitting df by hand:
+
+```{r}
+
+log_spec <- logistic_reg()
+
+recipe_gam  <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = 6)
+
+gam_wf  <- workflow() |>
+  add_recipe(recipe_gam ) |>
+  add_model(log_spec)
+
+gam_fit_df  <- fit(gam_wf , data = PCOS_training)
+
+
+```
+
+
+```{r}
+preds  <- augment(gam_fit_df , new_data = PCOS_testing)
+metrics_gam <- preds |> metrics(truth = PCOS, estimate = .pred_class)
+cm_gam_df  <-preds |> conf_mat(truth = PCOS, estimate = .pred_class)    
+```
+
+## Model fitting Auto smoothing
+```{r}
+gam_spec <- gen_additive_mod() |>
+  set_engine("mgcv") |>
+  set_mode("classification")
+pcos_training <- clean_names(PCOS_training)
+pcos_testing <- clean_names(PCOS_testing)
+
+
+gam_fit <- gam_spec |>
+  fit(pcos~s(follicle_no_r) + hair_growth_y_n + weight_gain_y_n, data = pcos_training)
+gam_fit
+```
+
+```{r}
+summary(gam_fit$fit)       # edf for the smooth, near 1 means linear
+plot(gam_fit$fit, shade = TRUE) 
+  
+```
+
+```{r}
+preds  <- augment(gam_fit , new_data = pcos_testing)
+metrics_gam <- preds |> metrics(truth = pcos, estimate = .pred_class)
+cm_gam  <-preds |> conf_mat(truth = pcos, estimate = .pred_class)   
+#metrics_gam
+metrics_gam  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate"))
+```
+
+```{r}
+autoplot(cm_gam , type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  theme(legend.position = "right") +
+  ggtitle( "Confusion Matrix for GAM model")
+```
+
+The GAM with the automatic smoothing performed worse than the GAM with chosen degrees of freedom that was ran originally so I focused on the results from the initial model.
+
+## Result from GAM
+
+```{r, cm_gam_df}
+autoplot(cm_gam_df , type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  theme(legend.position = "right") +
+  ggtitle( "Confusion Matrix for GAM model (df=6)")
+```
+```{r}
+metrics_gam  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate"))
+```
+
+## Interpretation of GAM
+```{r}
+recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
+                      data = PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = tune())
+
+tune_wf <- workflow() |> add_recipe(recipe_tune) |> add_model(log_spec)
+
+tuned <- tune_grid(tune_wf, folds,
+                   grid = tibble(deg_free = 1:6),
+                   metrics = mset)
+autoplot( tuned) + 
+  labs(title = "Testing Degrees of freedom for Follicle No. R")
+```
+
+```{r}
+recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
+                     data = PCOS_training)
+
+lin_wf <- workflow() |> add_recipe(recipe_lin) |> add_model(log_spec)
+
+folds <- vfold_cv(PCOS_training, v = 10, repeats = 5, strata = PCOS)
+mset  <- metric_set(roc_auc, accuracy, kap, mn_log_loss)
+
+res_lin <- fit_resamples(lin_wf, folds, metrics = mset)
+res_ns  <- fit_resamples(gam_wf, folds, metrics = mset)
+
+
+collect_metrics(res_ns)
+collect_metrics(res_lin)
+```
+
+Running a 10 fold CV to compare the results that signified the best degree of freedom to be 1, we confirm with similar results expressing that the feature representing Right ovary follicle count (Follicle No. R) acts linearly.   
+
+
+
+
+
+
+## mess below
+
 ```{r}
 gam_spec <- gen_additive_mod() |>
   set_engine("mgcv") |>
@@ -64,7 +210,11 @@ plot(gam_fit$fit, shade = TRUE)
 preds  <- augment(gam_fit , new_data = pcos_testing)
 metrics_gam <- preds |> metrics(truth = pcos, estimate = .pred_class)
 cm_gam  <-preds |> conf_mat(truth = pcos, estimate = .pred_class)   
-metrics_gam
+#metrics_gam
+metrics_gam  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate"))
 ```
 ```{r}
 
@@ -141,9 +291,10 @@ res_ns  <- fit_resamples(gam_wf, folds, metrics = mset)
 
 
 collect_metrics(res_ns)
+collect_metrics(res_lin)
 ```
 ```{r}
-collect_metrics(res_lin)
+collect_metrics(res_ns)
 ```
 
 ```{r}
@@ -179,10 +330,7 @@ augment(gam_fit_df, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate =
 ```
 ## 2.3.3 Interpretation of GAM
 
-
-```{r}
 Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature Follicle No. R acts linearly.  
-```
 
 
 
