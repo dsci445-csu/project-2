@@ -3166,22 +3166,35 @@ line-height: 1.9;
 <style type="text/css">
 /* Slide titles */
 slides > slide > hgroup > h2 {
-  color: Green;
+  color: #3e007d;
 }
 
 /* Slide body text */
 slides > slide {
-  color: yellow;
-  background-color: Orange;
+  color: black;
+  background-color: #e79fd0;
+}
+slides > slide:not(.title-slide):not(.segue)::after,
+slides > slide .logo,
+img.logo {
+  background-color: #e79fd0;
+  padding: 6px;
+  border-radius: 6px;
 }
 
 /* Title slide */
 slides > slide.title-slide {
-  background-color: brown;
+  background-color: White;
+  
+}
+/* Title slide */
+slides > slide.title-slide {
+img.logo {
+  background-color: #e79fd0;
 }
 slides > slide.title-slide hgroup h1,
 slides > slide.title-slide p {
-  color: grey;
+  color: #3e007d;
 }
 
 /* Dark "segue" slides (those with {.segue}) */
@@ -3189,12 +3202,15 @@ slides > slide.segue {
   background-color: black;
 }
 slides > slide.segue h2 {
-  color: red;
+  color: #e79fd0;
 }
 
 /* Links */
 a {
-  color: purple;
+  color: lightblue;
+}
+table th {
+  background-color: #e79fd0 !important;
 }
 </style>
 
