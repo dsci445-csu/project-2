@@ -15,8 +15,7 @@ library(pixiedust)
 ```
 
 
-data:
-
+## Data:
 
 ```{r}
 PCOS_csv <- read_csv("PCOS.csv")
@@ -40,43 +39,49 @@ PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
 PCOS_training <- training(PCOS_splits)
 PCOS_testing <- testing(PCOS_splits)
 ```
-
+## Model fitting:
 
 ```{r}
 
 log_spec <- logistic_reg()
 
-recipe_gam <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
+recipe_gam  <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
   step_ns(`Follicle No. (R)`, deg_free = 6)
 
-gam_wf <- workflow() |>
-  add_recipe(recipe_gam) |>
+gam_wf  <- workflow() |>
+  add_recipe(recipe_gam ) |>
   add_model(log_spec)
 
-gam_fit <- fit(gam_wf, data = PCOS_training)
+gam_fit  <- fit(gam_wf , data = PCOS_training)
+
 
 ```
 
+
 ```{r}
-augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
+preds  <- augment(gam_fit , new_data = PCOS_testing)
+metrics_gam <- preds |> metrics(truth = PCOS, estimate = .pred_class)
+cm_gam  <-preds |> conf_mat(truth = PCOS, estimate = .pred_class)    
 ```
-```{r}
-preds <- augment(gam_fit, new_data = PCOS_testing)
-acc_gam<- preds |> metrics(truth = PCOS, estimate = .pred_class)
-cm_gam <-preds |> conf_mat(truth = PCOS, estimate = .pred_class)    
-```
+
+
+
 ```{r, cm_gam}
-autoplot(cm_gam, type = "heatmap") +
+autoplot(cm_gam , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
-  labs(title = "Confusion Matrix for GAM")
+  ggtitle( "Confusion Matrix for GAM model (df=6)")
 ```
+
 ```{r}
-acc_gam |>
+metrics_gam  |>
 kable(col.names = c("Metric",
-                           "Estimator",
-                           "Estimate"))
+                    "Estimator",
+                    "Estimate"))
 ```
+
+The model properly classified 84.4% of patients correctly. 
+The kap value being 0.63 would signify the model doing well beyond chance.
 
 
 
@@ -110,11 +115,7 @@ tuned <- tune_grid(tune_wf, folds,
                    grid = tibble(deg_free = 1:6),
                    metrics = mset)
 autoplot( tuned) + 
-  labs(title = "Testing Degrees of freedom for GAMs model")
-```
-```{r}
-autoplot(tuned) + labs(title = "Testing Degrees of freedom for GAM") 
-  
+  labs(title = "Testing Degrees of freedom for Follicle No. R")
 ```
 
 
