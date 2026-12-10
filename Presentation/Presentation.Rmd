@@ -275,11 +275,53 @@ knitr::kable(
 
 Model Accuracy: 0.889
 
-
 ## Why a Generalized Additive model (GAM)?
 
+ 
+GAM's are utilized to model and test non-linearity while avoiding making a guess at the shape of the data initially. Since **GAMs gain the shape from the data there is no need to specify transforms**. Can look more closely at the behavior of a feature within the data it would be interesting to look at an extension of a standard logistic regression model with flexibility. 
 
-Model Accuracy: 
+Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature `Follicle No. (R)` acts linearly. 
+
+
+## Result from the GAM
+
+```{r, cm_gam_df, echo=FALSE, message=FALSE, warning=FALSE}
+log_spec <- logistic_reg()
+
+recipe_gam  <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = 6)
+
+gam_wf  <- workflow() |>
+  add_recipe(recipe_gam ) |>
+  add_model(log_spec)
+
+gam_fit  <- fit(gam_wf , data = PCOS_training)
+
+
+preds  <- augment(gam_fit , new_data = PCOS_testing)
+
+metrics_gam <- preds |> metrics(truth = PCOS, estimate = .pred_class)
+
+cm_gam  <- preds |> conf_mat(truth = PCOS, estimate = .pred_class)
+autoplot(cm_gam , type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  theme(legend.position = "right") +
+  ggtitle( "Confusion Matrix for GAM model (df=6)")
+
+```
+
+## Interpretation from the GAM  
+
+>- The **best** possible **degrees of freedom** for the GAM is 1 (via 10-fold CV).
+>- We confirm with similar results expressing that the **feature representing Right ovary follicle count (Follicle No. R) acts linearly**. 
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+metrics_gam  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate"))
+```
+
 
 
 
@@ -314,7 +356,7 @@ results_df <- data.frame(
   `Prediction Accuracy` = c(
     "$\\approx 0.882$",
     "$\\approx 0.889$",
-    "$\\approx 0.881$",
+    "$\\approx 0.844$",
     "$\\approx 0.911$"
   ),
   `Predictors Chosen/Used` = c(11, 16, 3, 4),
