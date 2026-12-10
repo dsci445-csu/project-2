@@ -298,11 +298,11 @@ gam_wf  <- workflow() |>
 gam_fit  <- fit(gam_wf , data = PCOS_training)
 
 
+
 preds  <- augment(gam_fit , new_data = PCOS_testing)
-
 metrics_gam <- preds |> metrics(truth = PCOS, estimate = .pred_class)
+cm_gam  <-preds |> conf_mat(truth = PCOS, estimate = .pred_class) 
 
-cm_gam  <- preds |> conf_mat(truth = PCOS, estimate = .pred_class)
 autoplot(cm_gam , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
