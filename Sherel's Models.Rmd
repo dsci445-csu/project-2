@@ -10,6 +10,7 @@ library(tidyverse) ## data manipulation
 library(tidymodels) ## tidy modeling
 library(knitr) ## tables
 library(yardstick)
+library(ggplot2)
 ```
 
 
@@ -87,8 +88,13 @@ tune_wf <- workflow() |> add_recipe(recipe_tune) |> add_model(log_spec)
 tuned <- tune_grid(tune_wf, folds,
                    grid = tibble(deg_free = 1:6),
                    metrics = mset)
-autoplot(tuned)
+autoplot(object = tuned, labs(title = "Testing Degrees of freedom for GAMs model")) 
 ```
+```{r}
+autoplot(tuned) + labs(title = "Testing Degrees of freedom for GAM") 
+  
+```
+
 
 Tuning the spline degrees of freedom (1 to 6) showed no improvement over a linear term; cross-validated AUC and log loss were best at df = 1, so follicle count was modeled linearly.
 
