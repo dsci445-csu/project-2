@@ -282,19 +282,7 @@ GAM's are utilized to model and test non-linearity while avoiding making a guess
 
 Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature Follicle No. R acts linearly.  
 
-## Result from GAM
 
-```{r, cm_gam_df}
-autoplot(cm_gam_df , type = "heatmap") +
-  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
-  theme(legend.position = "right") +
-  ggtitle( "Confusion Matrix for GAM model (df=6)")
-```
-```{r}
-metrics_gam  |>
-kable(col.names = c("Metric",
-                    "Estimator",
-                    "Estimate"))
 ```
 
 ## Interpretation of GAM
