@@ -11,7 +11,6 @@ library(tidymodels) ## tidy modeling
 library(knitr) ## tables
 library(yardstick)
 library(ggplot2)
-
 ```
 
 
@@ -19,8 +18,6 @@ library(ggplot2)
 
 ```{r}
 PCOS_csv <- read_csv("PCOS.csv")
-
-  
 PCOS_cleaned <- PCOS_csv |>
   # Force hormone columns to be numeric (turns strings like "a" into NA)
   mutate(
@@ -39,7 +36,52 @@ PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
 PCOS_training <- training(PCOS_splits)
 PCOS_testing <- testing(PCOS_splits)
 ```
-## Model fitting:
+
+
+```{r}
+gam_spec <- gen_additive_mod() |>
+  set_engine("mgcv") |>
+  set_mode("classification")
+pcos_training <- clean_names(PCOS_training)
+pcos_testing <- clean_names(PCOS_testing)
+
+
+gam_fit <- gam_spec |>
+  fit(pcos~s(follicle_no_r) + hair_growth_y_n + weight_gain_y_n, data = pcos_training)
+gam_fit
+```
+```{r}
+head(pcos_training)
+
+```
+```{r}
+summary(gam_fit$fit)       # edf for the smooth, near 1 means linear
+plot(gam_fit$fit, shade = TRUE) 
+  
+```
+
+```{r}
+preds  <- augment(gam_fit , new_data = pcos_testing)
+metrics_gam <- preds |> metrics(truth = pcos, estimate = .pred_class)
+cm_gam  <-preds |> conf_mat(truth = pcos, estimate = .pred_class)   
+metrics_gam
+```
+```{r}
+
+metrics_gam  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate"))
+```
+
+```{r}
+autoplot(cm_gam , type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  theme(legend.position = "right") +
+  ggtitle( "Confusion Matrix for GAM model")
+```
+
+## Model fitting hand df:
 
 ```{r}
 
@@ -52,22 +94,22 @@ gam_wf  <- workflow() |>
   add_recipe(recipe_gam ) |>
   add_model(log_spec)
 
-gam_fit  <- fit(gam_wf , data = PCOS_training)
+gam_fit_df  <- fit(gam_wf , data = PCOS_training)
 
 
 ```
 
 
 ```{r}
-preds  <- augment(gam_fit , new_data = PCOS_testing)
+preds  <- augment(gam_fit_df , new_data = PCOS_testing)
 metrics_gam <- preds |> metrics(truth = PCOS, estimate = .pred_class)
-cm_gam  <-preds |> conf_mat(truth = PCOS, estimate = .pred_class)    
+cm_gam_df  <-preds |> conf_mat(truth = PCOS, estimate = .pred_class)    
 ```
 
 
 
-```{r, cm_gam}
-autoplot(cm_gam , type = "heatmap") +
+```{r, cm_gam_df}
+autoplot(cm_gam_df , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
   ggtitle( "Confusion Matrix for GAM model (df=6)")
@@ -122,26 +164,31 @@ autoplot( tuned) +
 Tuning the spline degrees of freedom (1 to 6) showed no improvement over a linear term; cross-validated AUC and log loss were best at df = 1, so follicle count was modeled linearly.
 
 
+
 ## 2.3.1 Why a GAM?
 
-Since this relationship of predicted PCOS diagnosis and its predictors is most likely not linear, I figured it would be interesting to look at an extension of a standard logistic regression model. 
+ 
+GAM's are utilized to model and test non-linearity while avoiding making a guess at the shape of the data initially. Since GAMs gain the shape from the data their is no need to specify transforms. Can look more closely at the behavior of a feature within the data it would be interesting to look at an extension of a standard logistic regression model with flexibility. 
+
+Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature Follicle No. R acts linearly.  
+
 
 ## 2.3.2 Result from GAM
 ```{r}
-augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
+augment(gam_fit_df, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
 ## 2.3.3 Interpretation of GAM
 
 
 ```{r}
-
+Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature Follicle No. R acts linearly.  
 ```
 
-## Why use GAM's
 
-GAM's are utilized to model and test nonlinearity
-```{r}
 
-```
 
-## Building a Model with GAM's
+
+
+
+
+
