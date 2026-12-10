@@ -275,6 +275,13 @@ knitr::kable(
 
 Model Accuracy: 0.889
 
+## Why a Generalized Additive model (GAM)?
+
+ 
+GAM's are utilized to model and test non-linearity while avoiding making a guess at the shape of the data initially. Since GAMs gain the shape from the data their is no need to specify transforms. Can look more closely at the behavior of a feature within the data it would be interesting to look at an extension of a standard logistic regression model with flexibility. 
+
+Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature Follicle No. R acts linearly.  
+
 ## Result from GAM
 
 ```{r, cm_gam_df}

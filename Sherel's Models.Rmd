@@ -181,7 +181,6 @@ Running a 10 fold CV to compare the results that signified the best degree of fr
 
 
 
-
 ## mess below
 
 <!-- ```{r} -->
