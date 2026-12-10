@@ -12,6 +12,8 @@ output:
     incremental: true
     logo: CSU_logo.jpg
     css: styles.css
+  slidy_presentation:
+    incremental: true
 subtitle: "DSCI 445 - Final Project - Group 2"
 ---
 ```{css, echo=FALSE}
