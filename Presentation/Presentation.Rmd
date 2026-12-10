@@ -78,7 +78,7 @@ Use various machine learning techniques to figure out which symptoms (and models
 
 ```{r, echo= FALSE}
 stepwise_df <- data.frame(
-  Metric = c("Test accuracy", "PCOS cases caught (of 41)", "False positives (of 94)"),
+  Metric = c("Test accuracy", "PMOS cases caught (of 41)", "False positives (of 94)"),
   Forward = c("$\\approx 0.881$", "33", "8"),
   Backward = c("$\\approx 0.822$", "30", "13"),
   check.names = FALSE
