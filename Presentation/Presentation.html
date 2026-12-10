@@ -9,7 +9,7 @@
 
 
 
-  <meta name="date" content="2026-12-09" />
+  <meta name="date" content="2026-12-10" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3144,6 +3144,7 @@ line-height: 1.9;
 }
 </style>
 
+  <link rel="stylesheet" href="styles.css" type="text/css" />
 
 </head>
 
@@ -3158,9 +3159,60 @@ line-height: 1.9;
       <h1 data-config-title><!-- populated from slide_config.json --></h1>
       <h2 data-config-subtitle><!-- populated from slide_config.json --></h2>
       <p data-config-presenter><!-- populated from slide_config.json --></p>
-            <p style="margin-top: 6px; margin-left: -2px;">December 09, 2026</p>
+            <p style="margin-top: 6px; margin-left: -2px;">December 10, 2026</p>
           </hgroup>
   </slide>
+
+<style type="text/css">
+/* Slide titles */
+slides > slide > hgroup > h2 {
+  color: #3e007d;
+}
+
+/* Slide body text */
+slides > slide {
+  color: black;
+  background-color: #e79fd0;
+}
+slides > slide:not(.title-slide):not(.segue)::after,
+slides > slide .logo,
+img.logo {
+  background-color: #e79fd0;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+/* Title slide */
+slides > slide.title-slide {
+  background-color: White;
+  
+}
+/* Title slide */
+slides > slide.title-slide {
+img.logo {
+  background-color: #e79fd0;
+}
+slides > slide.title-slide hgroup h1,
+slides > slide.title-slide p {
+  color: #3e007d;
+}
+
+/* Dark "segue" slides (those with {.segue}) */
+slides > slide.segue {
+  background-color: black;
+}
+slides > slide.segue h2 {
+  color: #e79fd0;
+}
+
+/* Links */
+a {
+  color: lightblue;
+}
+table th {
+  background-color: #e79fd0 !important;
+}
+</style>
 
 <style>
 slides > slide:not(.nobackground):before {
@@ -3171,11 +3223,12 @@ slides > slide:not(.nobackground):before {
   bottom: 20px;
   left: 20px;
   z-index: 10;
+
 }
 
 p.caption, figcaption {
   font-size: 14px;
-  color: #555555;
+  color: #555555\;
   margin-top: 4px;
 }
 </style>
@@ -3248,7 +3301,7 @@ PCOS to PMOS (image from <a href='https://embracingnutrition.co.uk/' title=''>ht
 <td align="center">\(\approx 0.822\)</td>
 </tr>
 <tr class="even">
-<td align="left">PCOS cases caught (of 41)</td>
+<td align="left">PMOS cases caught (of 41)</td>
 <td align="center">33</td>
 <td align="center">30</td>
 </tr>
@@ -3303,6 +3356,20 @@ PCOS to PMOS (image from <a href='https://embracingnutrition.co.uk/' title=''>ht
 <td align="right">0.437</td>
 </tr>
 </table>
+
+<p>Model Accuracy: 0.889</p>
+
+</article></slide><slide class=""><hgroup><h2>Why GAMs?</h2></hgroup><article  id="why-gams">
+
+<ul>
+<li><strong>fill in</strong> (originally 41 predictors)</li>
+<li>Reduces the variance (makes model <strong>more generalizable</strong>)</li>
+<li>Greater <strong>interpretability</strong> (important for doctors)</li>
+</ul>
+
+<p>One <em>crucial</em> aspect of GAMs.</p>
+
+<p>In this case, .</p>
 
 </article></slide><slide class=""><hgroup><h2>Why a Tree?</h2></hgroup><article  id="why-a-tree">
 
@@ -3398,6 +3465,8 @@ Final Pruned Tree Graph
 CSU Trial Garden
 
 </p></div>
+
+</div>
 
 </article></slide><slide class=""><hgroup><h2>References</h2></hgroup><article  id="references">
 

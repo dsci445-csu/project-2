@@ -282,6 +282,7 @@ Since this relationship of predicted PCOS diagnosis and its predictors is most l
 ```{r}
 augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
+## 2.3.3 Interpretation of GAM
 
 
 ## 2.4 Tree-Based Models

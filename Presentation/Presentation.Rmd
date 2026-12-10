@@ -10,8 +10,52 @@ output:
     transition: 0.6
     incremental: true
     logo: CSU_logo.jpg
+    css: styles.css
 ---
+```{css, echo=FALSE}
+/* Slide titles */
+slides > slide > hgroup > h2 {
+  color: #3e007d;
+}
 
+/* Slide body text */
+slides > slide {
+  color: black;
+  background-color: #e79fd0;
+}
+slides > slide:not(.title-slide):not(.segue)::after,
+slides > slide .logo,
+img.logo {
+  background-color: #e79fd0;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+/* Title slide */
+slides > slide.title-slide {
+  background-color: White;
+}
+slides > slide.title-slide hgroup h1,
+slides > slide.title-slide p {
+  color: #3e007d;
+}
+
+/* Dark "segue" slides (those with {.segue}) */
+slides > slide.segue {
+  background-color: black;
+}
+slides > slide.segue h2 {
+  color: #e79fd0;
+}
+
+/* Links */
+a {
+  color: lightblue;
+}
+table th {
+  background-color: #e79fd0 !important;
+}
+```
 
 <style>
 slides > slide:not(.nobackground):before {
@@ -22,11 +66,12 @@ slides > slide:not(.nobackground):before {
   bottom: 20px;
   left: 20px;
   z-index: 10;
+
 }
 
 p.caption, figcaption {
   font-size: 14px;
-  color: #555555;
+  color: #555555\;
   margin-top: 4px;
 }
 </style>
@@ -76,7 +121,7 @@ Use various machine learning techniques to figure out which symptoms (and models
 
 ```{r, echo= FALSE}
 stepwise_df <- data.frame(
-  Metric = c("Test accuracy", "PCOS cases caught (of 41)", "False positives (of 94)"),
+  Metric = c("Test accuracy", "PMOS cases caught (of 41)", "False positives (of 94)"),
   Forward = c("$\\approx 0.881$", "33", "8"),
   Backward = c("$\\approx 0.822$", "30", "13"),
   check.names = FALSE
@@ -228,6 +273,20 @@ knitr::kable(
 ```
 
 
+Model Accuracy: 0.889
+
+## Why GAMs?
+
+
+>- **fill in** (originally 41 predictors)
+>- Reduces the variance (makes model **more generalizable**)
+>- Greater **interpretability** (important for doctors)
+
+
+One *crucial* aspect of GAMs.
+
+In this case, .
+
 
 ## Why a Tree? 
 >- Tree models **segments the predictor space into simpler regions**, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs;
@@ -296,6 +355,7 @@ knitr::include_graphics("final_slide.jpg")
 ```
 
 
+</div>
 ## References
 
 <div style="font-size: 14.5px; line-height: 1.25;">
@@ -316,4 +376,4 @@ Teede, H. J., Khomami, M. B., Morman, R., Laven, J. S. E., Joham, A. E., Costell
 
 World Health Organization. (2026, January 22). *Polycystic ovary syndrome*. <https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome>
 
-</div>
+
