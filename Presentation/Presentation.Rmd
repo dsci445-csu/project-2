@@ -1,9 +1,10 @@
 ---
 title: "Predicting PMOS Diagnosis via ML Methods"
-subtitle: "DSCI 445 - Final Project - Group 2"
 author: "Gansberg, Sydney; Gonzales, Sherel; Haywood, Sarah; Malatesta, Nicola"
 date: "`r format(Sys.Date(), '%B %d, %Y')`"
 output:
+  beamer_presentation:
+    incremental: true
   ioslides_presentation:
     widescreen: true
     smaller: false
@@ -11,6 +12,7 @@ output:
     incremental: true
     logo: CSU_logo.jpg
     css: styles.css
+subtitle: "DSCI 445 - Final Project - Group 2"
 ---
 ```{css, echo=FALSE}
 /* Slide titles */

@@ -1,0 +1,498 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  ignorenonframetext,
+]{beamer}
+\newif\ifbibliography
+\usepackage{pgfpages}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}{: }
+\setbeamercolor{caption name}{fg=normal text.fg}
+\beamertemplatenavigationsymbolsempty
+% remove section numbering
+\setbeamertemplate{part page}{
+  \centering
+  \begin{beamercolorbox}[sep=16pt,center]{part title}
+    \usebeamerfont{part title}\insertpart\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{section page}{
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center]{section title}
+    \usebeamerfont{section title}\insertsection\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{subsection page}{
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center]{subsection title}
+    \usebeamerfont{subsection title}\insertsubsection\par
+  \end{beamercolorbox}
+}
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
+\AtBeginPart{
+  \frame{\partpage}
+}
+\AtBeginSection{
+  \ifbibliography
+  \else
+    \frame{\sectionpage}
+  \fi
+}
+\AtBeginSubsection{
+  \frame{\subsectionpage}
+}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+\usepackage{caption}
+% Make caption package work with longtable
+\makeatletter
+\def\fnum@table{\tablename~\thetable}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Predicting PMOS Diagnosis via ML Methods},
+  pdfauthor={Gansberg, Sydney; Gonzales, Sherel; Haywood, Sarah; Malatesta, Nicola},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{\texorpdfstring{Predicting PMOS Diagnosis via ML
+Methods}{Predicting PMOS Diagnosis via ML Methods}}
+\subtitle{\texorpdfstring{DSCI 445 - Final Project - Group
+2}{DSCI 445 - Final Project - Group 2}}
+\author{\texorpdfstring{Gansberg, Sydney; Gonzales, Sherel; Haywood,
+Sarah; Malatesta,
+Nicola}{Gansberg, Sydney; Gonzales, Sherel; Haywood, Sarah; Malatesta, Nicola}}
+\date{December 10, 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}
+\end{frame}
+
+\begin{frame}{Motivation}
+\protect\phantomsection\label{motivation}
+\begin{itemize}
+\tightlist
+\item
+  Polyendocrine Metabolic Ovarian Syndrome (\textbf{PMOS})
+  \textbf{affects roughly 10\% of women worldwide};
+\item
+  Diagnosis \textbf{criteria are not consistent} (used to use Rotterdam
+  Criteria, too old);
+\item
+  \textbf{Expensive to detect}, which makes PMOS a severely
+  under-diagnosed syndrome.
+\end{itemize}
+
+\begin{figure}
+
+{\centering \includegraphics[width=0.4\linewidth]{pcos-pmos} 
+
+}
+
+\caption{PCOS to PMOS (image from https://embracingnutrition.co.uk/)}\label{fig:unnamed-chunk-2}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Motivation}
+\protect\phantomsection\label{motivation-1}
+\textbf{Current criteria:}
+
+\begin{itemize}
+\tightlist
+\item
+  Periods with irregular cycles
+\item
+  Ovaries presenting cysts
+\item
+  Hyperandrogenism (e.g.~acne and hair growth)
+\end{itemize}
+
+But \textbf{symptoms/presentations vary greatly across women} and
+sometimes these symptoms are the \textbf{result of a different
+condition}
+\end{frame}
+
+\begin{frame}{Our Goal}
+\protect\phantomsection\label{our-goal}
+Use various machine learning techniques to figure out which symptoms
+(and models) \textbf{best predict the diagnosis of PMOS}
+
+\textbf{Our models:}
+
+\begin{itemize}
+\tightlist
+\item
+  Stepwise Selection
+\item
+  LASSO
+\item
+  GAMS
+\item
+  Trees
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why Stepwise Selection?}
+\protect\phantomsection\label{why-stepwise-selection}
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Goal:} Find a smaller set of key predictors for PMOS
+\item
+  \textbf{Why stepwise?} Best subset selection would require fitting
+  over 2 trillion models, which is highly impractical
+\item
+  \textbf{Forward selection:} Start with no predictors and add the best
+  predictor to the model at each step
+\item
+  \textbf{Backward selection:} Start with all predictors and remove the
+  weakest predictor from the model at each step
+\item
+  \textbf{AIC:} Scores each model. Rewards fit and penalizes for extra
+  predictors
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Results: Forward vs.~Backward}
+\protect\phantomsection\label{results-forward-vs.-backward}
+\textbf{Both methods chose:} right follicle count, cycle regularity,
+weight gain, hair growth, skin darkening, pimples, AMH, number of
+abortions, pulse rate, and diastolic BP.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lcc@{}}
+\toprule\noalign{}
+Metric & Forward & Backward \\
+\midrule\noalign{}
+\endhead
+Test accuracy & \(\approx 0.881\) & \(\approx 0.822\) \\
+PMOS cases caught (of 41) & 33 & 30 \\
+False positives (of 94) & 8 & 13 \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  We preferred the forward model, as it had higher accuracy and fewer
+  false positives. It also had fewer predictors (11 vs.~20), which makes
+  it more interpretable.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why LASSO?}
+\protect\phantomsection\label{why-lasso}
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Feature selection} (originally 41 predictors)
+\item
+  Reduces the variance (makes model \textbf{more generalizable})
+\item
+  Greater \textbf{interpretability} (important for doctors)
+\end{itemize}
+
+One \emph{crucial} aspect of LASSO is selecting a \(\lambda\) which we
+can do using 10-fold cross validation.
+
+In this case, our \(\lambda = 0.02222996\).
+\end{frame}
+
+\begin{frame}{LASSO Predictors}
+\protect\phantomsection\label{lasso-predictors}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lr@{}}
+\toprule\noalign{}
+Predictor & Slope \\
+\midrule\noalign{}
+\endhead
+Follicle no. (R) & 1.405 \\
+Hair growth & 1.257 \\
+Skin darkening & 1.038 \\
+Weight gain & 0.766 \\
+Cycle(r/i) & 0.437 \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+
+Model Accuracy: 0.889
+\end{frame}
+
+\begin{frame}[fragile]{Why a Generalized Additive model (GAM)?}
+\protect\phantomsection\label{why-a-generalized-additive-model-gam}
+GAM's are utilized to model and test non-linearity while avoiding making
+a guess at the shape of the data initially. Since \textbf{GAMs gain the
+shape from the data there is no need to specify transforms}. Can look
+more closely at the behavior of a feature within the data it would be
+interesting to look at an extension of a standard logistic regression
+model with flexibility.
+
+Since the result of the GAM showed that the best degree of freedom would
+be 1 we discover that the feature \texttt{Follicle\ No.\ (R)} acts
+linearly.
+\end{frame}
+
+\begin{frame}{Result from the GAM}
+\protect\phantomsection\label{result-from-the-gam}
+\pandocbounded{\includegraphics[keepaspectratio]{Presentation_files/Presentation_files/figure-beamer/cm_gam_df-1.pdf}}
+\end{frame}
+
+\begin{frame}{Interpretation from the GAM}
+\protect\phantomsection\label{interpretation-from-the-gam}
+\begin{itemize}
+\tightlist
+\item
+  The \textbf{best} possible \textbf{degrees of freedom} for the GAM is
+  1 (via 10-fold CV).
+\item
+  We confirm with similar results expressing that the \textbf{feature
+  representing Right ovary follicle count (Follicle No.~R) acts
+  linearly}.
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llr@{}}
+\toprule\noalign{}
+Metric & Estimator & Estimate \\
+\midrule\noalign{}
+\endhead
+accuracy & binary & 0.8444444 \\
+kap & binary & 0.6191052 \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}
+
+\begin{frame}{Why a Tree?}
+\protect\phantomsection\label{why-a-tree}
+\begin{itemize}
+\tightlist
+\item
+  Tree models \textbf{segments the predictor space into simpler
+  regions}, and within each region, they predict the outcome based on
+  the mode of training observations in the region to which it belongs;
+\item
+  They are \textbf{simple to fit}, \textbf{simple to interpret} and,
+  most importantly, the \textbf{results are easy to communicate to an
+  outside viewer} (such as a doctor or a nurse in this case);
+\item
+  A \textbf{Decision Tree} considers every single predictor (which in
+  this case is \textbf{41}), which may make the whole goal of simpler
+  interpretation harder to achieve, so\ldots{}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why Considering Pruning Tree?}
+\protect\phantomsection\label{why-considering-pruning-tree}
+\begin{itemize}
+\tightlist
+\item
+  The goal of pruning is to \textbf{subselect a smaller tree from the
+  bigger one}, that will yield us (hopefully) the lowest error rate;
+\item
+  Use the \textbf{Cost Complexity Pruning} idea: we consider a sequence
+  of trees indexed by a non-negative tuning parameter \(\alpha\);
+\item
+  Using 10-fold CV to choose the exact level of complexity (chosen
+  \(\alpha=0.02424462\)). \textbackslash begin\{figure\}
+\end{itemize}
+
+\{\centering \includegraphics[width=0.5\linewidth]{tree_graph}
+
+\}
+
+\caption{Final Pruned Tree Graph}\label{fig:unnamed-chunk-9}
+
+\textbackslash end\{figure\}
+\end{frame}
+
+\begin{frame}{Results}
+\protect\phantomsection\label{results}
+Here are the accuracy from the fitted models
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3919}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2838}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3243}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model Name
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Prediction Accuracy
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Predictors Chosen/Used
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+Stepwise Selection (Forward) & \(\approx 0.882\) & 11 \\
+LASSO & \(\approx 0.889\) & 16 \\
+GAM & \(\approx 0.844\) & 3 \\
+Tree (Pruned) & \(\approx 0.911\) & 4 \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{frame}
+
+\begin{frame}[fragile]{Chosen Model: Pruned Tree, why?}
+\protect\phantomsection\label{chosen-model-pruned-tree-why}
+\begin{itemize}
+\tightlist
+\item
+  Highest \textbf{accuracy} in predicting PMOS diagnoses: 91.1\%;
+\item
+  \textbf{Easiest to present to the stakeholders}: \emph{doctors}
+  getting a graphable/easy-to-access output and \emph{women} that can
+  preventatively get ahead of a diagnosis!;\\
+\item
+  \textbf{Limitations}: PMOS should be seen as a holistic health
+  condition, not just a matter of predicting an outcome. We hope a
+  simple representation of a model like this pruned tree can help
+  \textbf{prevention};
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Lowest amount of predictors} used:
+\item
+  \texttt{Follicle\ No.\ (R)}: the number of follicles counted in the
+  respondent's right ovary .
+\end{itemize}
+
+\begin{itemize}[<+->]
+\tightlist
+\item
+  \texttt{Follicle\ No.\ (L)}: the number of follicles counted in the
+  respondent's left ovary .\\
+\item
+  \texttt{hair\ growth(Y/N)}: female respondents answered the question
+  ``Did you see your hair grow?'' .\\
+\item
+  \texttt{Weight\ gain(Y/N)}: female respondents answered the question
+  ``Did you gain weight?'' .~
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Thanks for your attention! Questions?}
+\protect\phantomsection\label{thanks-for-your-attention-questions}
+With care by: Sydney, Sherel, Sarah, and Nicola.
+
+Thank you \textless3.
+
+\begin{figure}
+
+\hfill{}\includegraphics[width=0.5\linewidth]{final_slide} 
+
+\caption{CSU Trial Garden}\label{fig:unnamed-chunk-11}
+\end{figure}
+\end{frame}
+
+\begin{frame}{References}
+\protect\phantomsection\label{references}
+Christ, J. P., \& Cedars, M. I. (2023). Current guidelines for
+diagnosing PCOS. \emph{Diagnostics}, 13(6), Article 1113.
+\url{https://doi.org/10.3390/diagnostics13061113}
+
+Elmannai, H., El-Rashidy, N., Mashal, I., Alohali, M. A., Farag, S.,
+El-Sappagh, S., \& Saleh, H. (2023). Polycystic ovary syndrome detection
+machine learning model based on optimized feature selection and
+explainable artificial intelligence. \emph{Diagnostics}, 13(8), Article
+1506. \url{https://doi.org/10.3390/diagnostics13081506}
+
+Hdaib, D., Almajali, N., Alquran, H., Mustafa, W. A., Al-Azzawi, W., \&
+Alkhayyat, A. (2022). Detection of polycystic ovary syndrome (PCOS)
+using machine learning algorithms. In \emph{2022 5th International
+Conference on Engineering Technology and Its Applications (IICETA)}
+(pp.~532--536). IEEE.
+\url{https://doi.org/10.1109/IICETA54559.2022.9888677}
+
+Khan, I., \& Khare, B. K. (2026). Diagnosis of polycystic ovary syndrome
+(PCOS) using TabNet and BiLSTM with attention model. \emph{Health
+Systems}, 15(3), 207--222.
+\url{https://doi.org/10.1080/20476965.2025.2601099}
+
+Maranhão, G. B. de A., Freitas, W. W. L., de Miranda, B. A., Lins, C.
+S., et al.~(2026). Predicting polycystic ovary syndrome using
+statistical data integration and machine learning with low-cost
+information. \emph{Neural Computing and Applications}, 38, Article 573.
+\url{https://doi.org/10.1007/s00521-026-12211-y}
+
+Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group. (2004).
+Revised 2003 consensus on diagnostic criteria and long-term health risks
+related to polycystic ovary syndrome. \emph{Fertility and Sterility},
+81(1), 19--25. \url{https://doi.org/10.1016/j.fertnstert.2003.10.004}
+
+Teede, H. J., Khomami, M. B., Morman, R., Laven, J. S. E., Joham, A. E.,
+Costello, M. F., et al.~(2026). Polyendocrine metabolic ovarian
+syndrome, the new name for polycystic ovary syndrome: A multistep global
+consensus process. \emph{The Lancet}.
+\url{https://doi.org/10.1016/S0140-6736(26)00717-8}
+
+World Health Organization. (2026, January 22). \emph{Polycystic ovary
+syndrome}.
+\url{https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome}
+\end{frame}
+
+\end{document}
