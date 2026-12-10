@@ -11,6 +11,7 @@ library(tidymodels) ## tidy modeling
 library(knitr) ## tables
 library(yardstick)
 library(ggplot2)
+library(pixiedust)
 ```
 
 
@@ -71,8 +72,10 @@ autoplot(cm_gam, type = "heatmap") +
   labs(title = "Confusion Matrix for GAM")
 ```
 ```{r}
-acc_gam |> 
-  kable(color = "#e79fd0") 
+acc_gam |>
+kable(col.names = c("Metric",
+                           "Estimator",
+                           "Estimate"))
 ```
 
 
