@@ -139,7 +139,7 @@ augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .p
 
 ## Why use GAM's
 
-GAM's 
+GAM's are utilized to model and test nonlinearity
 ```{r}
 
 ```
