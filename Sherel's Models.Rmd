@@ -60,6 +60,14 @@ gam_fit <- fit(gam_wf, data = PCOS_training)
 augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
 ```{r}
+cm_gam <-preds |> conf_mat(truth = PCOS, estimate = .pred_class)    
+autoplot(cm_gam, type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  theme(legend.position = "right") +
+  labs(title = "Confusion Matrix for GAM")
+```
+
+```{r}
 recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
                      data = PCOS_training)
 
@@ -88,7 +96,8 @@ tune_wf <- workflow() |> add_recipe(recipe_tune) |> add_model(log_spec)
 tuned <- tune_grid(tune_wf, folds,
                    grid = tibble(deg_free = 1:6),
                    metrics = mset)
-autoplot(object = tuned, labs(title = "Testing Degrees of freedom for GAMs model")) 
+autoplot( tuned) + 
+  labs(title = "Testing Degrees of freedom for GAMs model")
 ```
 ```{r}
 autoplot(tuned) + labs(title = "Testing Degrees of freedom for GAM") 
