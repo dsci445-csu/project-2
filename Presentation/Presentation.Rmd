@@ -283,20 +283,23 @@ GAM's are utilized to model and test non-linearity while avoiding making a guess
 Since the result of the GAM showed that the best degree of freedom would be 1 we discover that the feature Follicle No. R acts linearly.  
 
 
-```
 
 ## Interpretation of GAM
 ```{r}
+log_spec <- logistic_reg()
 recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
                       data = PCOS_training) |>
   step_ns(`Follicle No. (R)`, deg_free = tune())
 
 tune_wf <- workflow() |> add_recipe(recipe_tune) |> add_model(log_spec)
 
+folds <- vfold_cv(PCOS_training, v = 10, repeats = 5, strata = PCOS)
+mset  <- metric_set(roc_auc, accuracy, kap, mn_log_loss)
+
 tuned <- tune_grid(tune_wf, folds,
                    grid = tibble(deg_free = 1:6),
                    metrics = mset)
-autoplot( tuned) + 
+autoplot(tuned) + 
   labs(title = "Testing Degrees of freedom for Follicle No. R")
 ```
 
@@ -319,7 +322,7 @@ collect_metrics(res_lin)
 
 Running a 10 fold CV to compare the results that signified the best degree of freedom to be 1, we confirm with similar results expressing that the feature representing Right ovary follicle count (Follicle No. R) acts linearly.   
 
-Model Accuraccy: 
+Model Accuracy: 
 
 
 
