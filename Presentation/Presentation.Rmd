@@ -275,17 +275,57 @@ knitr::kable(
 
 Model Accuracy: 0.889
 
-## Why GAMs?
+## Result from GAM
+
+```{r, cm_gam_df}
+autoplot(cm_gam_df , type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  theme(legend.position = "right") +
+  ggtitle( "Confusion Matrix for GAM model (df=6)")
+```
+```{r}
+metrics_gam  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate"))
+```
+
+## Interpretation of GAM
+```{r}
+recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
+                      data = PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = tune())
+
+tune_wf <- workflow() |> add_recipe(recipe_tune) |> add_model(log_spec)
+
+tuned <- tune_grid(tune_wf, folds,
+                   grid = tibble(deg_free = 1:6),
+                   metrics = mset)
+autoplot( tuned) + 
+  labs(title = "Testing Degrees of freedom for Follicle No. R")
+```
+
+```{r}
+recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
+                     data = PCOS_training)
+
+lin_wf <- workflow() |> add_recipe(recipe_lin) |> add_model(log_spec)
+
+folds <- vfold_cv(PCOS_training, v = 10, repeats = 5, strata = PCOS)
+mset  <- metric_set(roc_auc, accuracy, kap, mn_log_loss)
+
+res_lin <- fit_resamples(lin_wf, folds, metrics = mset)
+res_ns  <- fit_resamples(gam_wf, folds, metrics = mset)
 
 
->- **fill in** (originally 41 predictors)
->- Reduces the variance (makes model **more generalizable**)
->- Greater **interpretability** (important for doctors)
+collect_metrics(res_ns)
+collect_metrics(res_lin)
+```
 
+Running a 10 fold CV to compare the results that signified the best degree of freedom to be 1, we confirm with similar results expressing that the feature representing Right ovary follicle count (Follicle No. R) acts linearly.   
 
-One *crucial* aspect of GAMs.
+Model Accuraccy: 
 
-In this case, .
 
 
 ## Why a Tree? 
