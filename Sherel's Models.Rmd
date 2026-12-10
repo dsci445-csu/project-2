@@ -60,12 +60,22 @@ gam_fit <- fit(gam_wf, data = PCOS_training)
 augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
 ```
 ```{r}
+preds <- augment(gam_fit, new_data = PCOS_testing)
+acc_gam<- preds |> metrics(truth = PCOS, estimate = .pred_class)
 cm_gam <-preds |> conf_mat(truth = PCOS, estimate = .pred_class)    
+```
+```{r, cm_gam}
 autoplot(cm_gam, type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
   labs(title = "Confusion Matrix for GAM")
 ```
+```{r}
+acc_gam |> 
+  kable(color = "#e79fd0") 
+```
+
+
 
 ```{r}
 recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
