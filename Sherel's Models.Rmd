@@ -11,7 +11,7 @@ library(tidymodels) ## tidy modeling
 library(knitr) ## tables
 library(yardstick)
 library(ggplot2)
-library(pixiedust)
+
 ```
 
 

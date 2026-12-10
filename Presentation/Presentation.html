@@ -9,7 +9,7 @@
 
 
 
-  <meta name="date" content="2026-12-09" />
+  <meta name="date" content="2026-12-10" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3144,6 +3144,7 @@ line-height: 1.9;
 }
 </style>
 
+  <link rel="stylesheet" href="styles.css" type="text/css" />
 
 </head>
 
@@ -3158,9 +3159,44 @@ line-height: 1.9;
       <h1 data-config-title><!-- populated from slide_config.json --></h1>
       <h2 data-config-subtitle><!-- populated from slide_config.json --></h2>
       <p data-config-presenter><!-- populated from slide_config.json --></p>
-            <p style="margin-top: 6px; margin-left: -2px;">December 09, 2026</p>
+            <p style="margin-top: 6px; margin-left: -2px;">December 10, 2026</p>
           </hgroup>
   </slide>
+
+<style type="text/css">
+/* Slide titles */
+slides > slide > hgroup > h2 {
+  color: Green;
+}
+
+/* Slide body text */
+slides > slide {
+  color: yellow;
+  background-color: Orange;
+}
+
+/* Title slide */
+slides > slide.title-slide {
+  background-color: brown;
+}
+slides > slide.title-slide hgroup h1,
+slides > slide.title-slide p {
+  color: grey;
+}
+
+/* Dark "segue" slides (those with {.segue}) */
+slides > slide.segue {
+  background-color: black;
+}
+slides > slide.segue h2 {
+  color: red;
+}
+
+/* Links */
+a {
+  color: purple;
+}
+</style>
 
 <style>
 slides > slide:not(.nobackground):before {

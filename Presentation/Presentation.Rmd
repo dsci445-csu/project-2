@@ -10,9 +10,42 @@ output:
     transition: 0.6
     incremental: true
     logo: CSU_logo.jpg
+    css: styles.css
 ---
+```{css, echo=FALSE}
+/* Slide titles */
+slides > slide > hgroup > h2 {
+  color: Green;
+}
 
+/* Slide body text */
+slides > slide {
+  color: yellow;
+  background-color: Orange;
+}
 
+/* Title slide */
+slides > slide.title-slide {
+  background-color: brown;
+}
+slides > slide.title-slide hgroup h1,
+slides > slide.title-slide p {
+  color: grey;
+}
+
+/* Dark "segue" slides (those with {.segue}) */
+slides > slide.segue {
+  background-color: black;
+}
+slides > slide.segue h2 {
+  color: red;
+}
+
+/* Links */
+a {
+  color: purple;
+}
+```
 
 <style>
 slides > slide:not(.nobackground):before {
