@@ -98,7 +98,7 @@ PCOS -- Polycystic Ovarian Syndrome.
 
 ## 2.1.1 Why Stepwise Selection? 
 
-Stepwise selection searches for a smaller set of useful predictors without fitting every possible combination. Forward selection starts with a null model containing no predictors, and adds them one at a time. Conversely, backward selection starts with a full model containing all of the predictors. Because the outcome we are interested in is whether a patient has PCOS, we used logistic regression. For both forward and backward selection, AIC is the metric used to determine which predictors to add/remove from the model, as it rewards good fit and penalizes extra predictors. We choose not to use best subset feature selection because the number of possible models would have been too large due to the amount of predictors in the dataset. 
+|     Stepwise selection searches for a smaller set of useful predictors without fitting every possible combination. Forward selection starts with a null model containing no predictors, and adds them one at a time. Conversely, backward selection starts with a full model containing all of the predictors. Because the outcome we are interested in is whether a patient has PCOS, we used logistic regression. For both forward and backward selection, AIC is the metric used to determine which predictors to add/remove from the model, as it rewards good fit and penalizes extra predictors. We choose not to use best subset feature selection because the number of possible models would have been too large due to the amount of predictors in the dataset. 
 
 ## 2.1.2 Building the models 
 
@@ -116,7 +116,7 @@ formula(backward_model)
 
 ## 2.1.3 Selected Predictors 
 
-Both methods selected right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, AMH, number of abortions, pulse rate, and diastolic blood pressure. This suggests that these predictors are fairly consistent choices for predicting PCOS. 
+|     Both methods selected right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, AMH, number of abortions, pulse rate, and diastolic blood pressure. This suggests that these predictors are fairly consistent choices for predicting PCOS. 
 
 ## 2.1.4 Final Model Accuracy 
 
@@ -135,11 +135,11 @@ mean(forward_pred == PCOS_testing$PCOS)
 mean(backward_pred == PCOS_testing$PCOS)
 ```
 
-On 135 test patients, the forward model was 88.14% accurate and the backward model was 82.22% accurate. The forward model identified 33 of 41 patients PMOS and the backward model identified 30 of 41. Though the forward model had fewer false positives than the backward model (8 vs. 13). Based on it's higher accuracy and fewer false positives, we prefer the forward model. 
+|     On 135 test patients, the forward model was 88.14% accurate and the backward model was 82.22% accurate. The forward model identified 33 of 41 patients PMOS and the backward model identified 30 of 41. Though the forward model had fewer false positives than the backward model (8 vs. 13). Based on it's higher accuracy and fewer false positives, we prefer the forward model. 
 
 ## 2.1.5 Limitations 
 
-While fitting the models, R warned that some fitted probabilities were numerically 0 or 1. Due to this, the models' coefficients and standard errors should be interpreted cautiously. Additionally, it should be noted that because of potential multicollinearity in the predictors, stepwise selection can be sensitive, causing useful predictors to be excluded and noisy, non-useful predictors to be included. There is a risk of overfitting, and these models may not perform as well on a brand new set of data. 
+|     While fitting the models, R warned that some fitted probabilities were numerically 0 or 1. Due to this, the models' coefficients and standard errors should be interpreted cautiously. Additionally, it should be noted that because of potential multicollinearity in the predictors, stepwise selection can be sensitive, causing useful predictors to be excluded and noisy, non-useful predictors to be included. There is a risk of overfitting, and these models may not perform as well on a brand new set of data. 
 
 
 
@@ -276,7 +276,7 @@ gam_fit <- fit(gam_wf, data = PCOS_training)
 
 ## 2.3.1 Why a GAM?
 
-Since this relationship of predicted PCOS diagnosis and its predictors is most likely not linear, I figured it would be interesting to look at an extension of a standard logistic regression model. 
+|     Since this relationship of predicted PCOS diagnosis and its predictors is most likely not linear, I figured it would be interesting to look at an extension of a standard logistic regression model. 
 
 ## 2.3.2 Result from GAM
 ```{r}
@@ -321,26 +321,26 @@ PCOS_testing <- testing(PCOS_splits)
 
 ### 2.4.1 Why a Tree-Based Model?
 
-Tree-Based models are non-parametric and supervised set of methods that we can use for both regression and classification as in this case).\
+|     Tree-Based models are non-parametric and supervised set of methods that we can use for both regression and classification as in this case).\
 Tree models segments the predictor space into simpler regions, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs. Our first reason behind fitting a tree is that they are simple to fit, simple to interpret and, most importantly, the results are easy to communicate to an outside viewer (such as a doctor or a nurse in this case).
 
 ### 2.4.2 Building a Classification Tree
 
-As noticed above, building a classification tree starts with splitting up the space in cleaver ways. While for regression trees we could use Recursive Binary Splitting: pick the splitting that minimizes Residual Sum of Squares (RSS), for classification we need to use, because of the non-continuous nature of the outcome, either of these 2 methods:\
+|     As noticed above, building a classification tree starts with splitting up the space in cleaver ways. While for regression trees we could use Recursive Binary Splitting: pick the splitting that minimizes Residual Sum of Squares (RSS), for classification we need to use, because of the non-continuous nature of the outcome, either of these 2 methods:\
 - **Gini Index**: $G= \sum_{k=1}^K \hat p_{mk}(1-\hat p_{mk})$, which is a variation of a Bernoulli trial's variance ($p(1-p)$) and measures the total variance across the $k$ classes. A low $G$ value (when $\hat p_{mk} \approx 0,\text{or} \approx1$) indicates that no terminal node is primarily including only observations from one class, while a large $G$ value (when $\hat p_{mk} \approx 0.5$) indicates that that terminal node includes primarily only observation from that class (purer node).\
 - **Entropy**: $D=- \sum_{k=1}^K \hat p_{mk} log (\hat p_{mk})$. A low $D$ (when $\hat p_{mk} \approx 0$) implies purer nodes, a large $D$ (when $\hat p_{mk} \approx 0.5$) implies that no node contain primarily observations from that one class $k$.\
 One big *caveat* is that these measures to evaluate the quality of the split (either Gini or Entropy) are very useful in cases when the data is balanced. In our case, the percentage of `PCOS=1` over the total is around 32.65%, so either measures may give not much of an advantage than merely using **Classification Error** defined as $\text {I} (y_i \ne \hat y_i)$, i.e. the sum of observations for which the predicted one is not the same as the actual one.\
 We will use Classification Error to define our classification tree splitting and to assess its performance. Below there are the code and attached results:
 
-The decision tree (non-pruned) has 10 terminal nodes and considering every single predictor yields an accuracy of around 83 %, so a test error rate of around 17%. The most important predictor is `Follicle No. (R)`.\
+|     The decision tree (non-pruned) has 10 terminal nodes and considering every single predictor yields an accuracy of around 83 %, so a test error rate of around 17%. The most important predictor is `Follicle No. (R)`.\
 Not great test error... This could be due to the fact that there are 41 predictors and we may have overfitted the data because of the resulting tree being too complex.\
 Therefore, we need a way to get a smaller tree, that trades some bias for a huge reduction in variance: **pruning**.\
 This decision tree that we fit achieved a higher accuracy (than around 76%) than what other researchers have found with similar fitting processes using the same dataset (Khan & Khare, 2026).
 
 ### 2.4.3 Pruning
 
-The goal of pruning is to subselect a smaller tree from the bigger one, that will yield us the lowest error rate. We could consider every single subtree from the bigger tree, that has so many predictors, and that will make any computer crash because of it being too computational expensive, so we we will use the \*\*Cost Complexity Pruning\* idea: we consider a sequence of trees indexed by a non-negative tuning parameter $\alpha$ (that we can find via 10-fold cross validation (CV)).\
-So for each value of $\alpha$, there exists a corresponding subtree such that $T \subset T_0$ where $T_0$ is the whole original unpruned tree, such that we minimize this quantity: $\sum_{m=1}^{|T|} \sum_{x_i \in R_m} (y_i - \hat y_{R_m})^2 + \alpha |T|$, where:\
+|     The goal of pruning is to subselect a smaller tree from the bigger one, that will yield us the lowest error rate. We could consider every single subtree from the bigger tree, that has so many predictors, and that will make any computer crash because of it being too computational expensive, so we we will use the \*\*Cost Complexity Pruning\* idea: we consider a sequence of trees indexed by a non-negative tuning parameter $\alpha$ (that we can find via 10-fold cross validation (CV)).\
+|     So for each value of $\alpha$, there exists a corresponding subtree such that $T \subset T_0$ where $T_0$ is the whole original unpruned tree, such that we minimize this quantity: $\sum_{m=1}^{|T|} \sum_{x_i \in R_m} (y_i - \hat y_{R_m})^2 + \alpha |T|$, where:\
 - $|T|$ is the size of the tree, and therefore we will penalize based on the size of the tree and based on the value of $\alpha$;\
 - $\hat y_{R_m}$ is the predicted response for that region (so `PCOS=0 or 1`);\
 - $R_m$ is the m$^{th}$ terminal node for the subtree $T$.\
@@ -398,37 +398,37 @@ final_tree_fit |>
 
 ```
 
-With using 10-fold CV to choose the exact level of complexity ($\alpha=0.02424462$), then the test error for the pruned tree (with only 7 terminal nodes) is of around $1-0.9111111       =0.09$, which is a exactly the same than the non-pruned tree done above. Still, `Follicle No. (R)` is the most important predictor.
+|     With using 10-fold CV to choose the exact level of complexity ($\alpha=0.02424462$), then the test error for the pruned tree (with only 7 terminal nodes) is of around $1-0.9111111       =0.09$, which is a exactly the same than the non-pruned tree done above. Still, `Follicle No. (R)` is the most important predictor.
 
-Trees seem very competitive for their interpretability and science-communication ease, but compared to other methods, such as Lasso, most of the times tree-based models suffer from lower predictive performance and high variability (because of the sharp decision boundaries dictated by the regions). Therefore we can take advantage of an approach called **Bagging** in order to lower its variability.
+|     Trees seem very competitive for their interpretability and science-communication ease, but compared to other methods, such as Lasso, most of the times tree-based models suffer from lower predictive performance and high variability (because of the sharp decision boundaries dictated by the regions). Therefore we can take advantage of an approach called **Bagging** in order to lower its variability.
 
 ### 2.4.5 Bagging Tree
 
-Bagging stands for Bootstrap Aggregation and it comes from the idea that if you take multiple training sets from the population and then build a separate prediction model using each training set, then you can average the resulting predictions and end up with a lower variance in your overall model.
+|     Bagging stands for Bootstrap Aggregation and it comes from the idea that if you take multiple training sets from the population and then build a separate prediction model using each training set, then you can average the resulting predictions and end up with a lower variance in your overall model.
 
-Therefore this seems like the most competitive to parametric methods we could ever be (maybe...) based on the fact that are fitting trees!
+|     Therefore this seems like the most competitive to parametric methods we could ever be (maybe...) based on the fact that are fitting trees!
 
-Despite, in practice we were supposed to end up with a lower variable tree, but we ended up with a similar accuracy (i.e. around the same test error) of around 0.9111111, so a test error of around 0.09 , than the pruned method, maybe because we are fitting 5000 trees.\
+|     Despite, in practice we were supposed to end up with a lower variable tree, but we ended up with a similar accuracy (i.e. around the same test error) of around 0.9111111, so a test error of around 0.09 , than the pruned method, maybe because we are fitting 5000 trees.\
 The main result from a bagging tree is given by the **Importance Plot**, so from here we have a sense of which predictor matters most in predicting `PCOS` diagnosis. In this case, we end up that `Follicle No. (R): the number of follicles counted in your right ovary` and `Follicle No. (L): the number of follicles counted in your left ovary` are the two most influential ones, similarly to the pruned tree.
 
 ### 2.4.6 Random Forest
 
-One main limitation of bagged trees is that the number of predictors each tree is allowed to have is always the same, which could mean that a very-influential predictor may appear always on top of the importance plot and every tree may end up choosing it as a first decision split. This makes all the other predictors not able to "compete" with their significance against the most-significant one. Here is why *random forests* provide the idea of *Bagging* but with a freer prediction count per tree.\
-In fact random forests work as:\
+|     One main limitation of bagged trees is that the number of predictors each tree is allowed to have is always the same, which could mean that a very-influential predictor may appear always on top of the importance plot and every tree may end up choosing it as a first decision split. This makes all the other predictors not able to "compete" with their significance against the most-significant one. Here is why *random forests* provide the idea of *Bagging* but with a freer prediction count per tree.\
+|     In fact random forests work as:\
 - While building the trees, a random sample of size $M$ predictors is chosen as the split candidates from the full set of $p$ predictors,\
 - Each time the tree is built, there is a different sample of predictors being chosen,\
 - It is based on $M$ and if $M=p$ then we are just fitting bagging, while as $M<p$ we get a better variance reduction than bagging because now each tree is more uncorrelated with the other trees because they are using different predictors,
 
-The random forest accuracy is of around 0.8962963, meaning that our test error is of around 11%, a little worse than the bagging model, but definitely better than the unpruned decision tree. Talking about importance, also from this model we end up having that both `Follicle No. (R)/(L)` are the most important predictors in estimating `PCOS` diagnosis.\
+|     The random forest accuracy is of around 0.8962963, meaning that our test error is of around 11%, a little worse than the bagging model, but definitely better than the unpruned decision tree. Talking about importance, also from this model we end up having that both `Follicle No. (R)/(L)` are the most important predictors in estimating `PCOS` diagnosis.\
 This random forest model that we fit achieved a higher accuracy (than around 88%) than what other researchers have found with similar fitting processes using the same dataset (Khan & Khare, 2026).
 
 ### 2.4.7 Boosting
 
-The main limitation of bagging, or random forests, is that we are fitting the same decision tree for each of the subsets of the original training data, then we can introduce **Boosting** which allows us to fit a tree iteratively-based:\
+|     The main limitation of bagging, or random forests, is that we are fitting the same decision tree for each of the subsets of the original training data, then we can introduce **Boosting** which allows us to fit a tree iteratively-based:\
 - the Boosted Tree learns slowly, so that we can avoid overfitting, in fact based on a current model, we fit a decision tree to the classification errors (residuals) and add that new tree to our original fitted function ($\hat f(x)$) to update the information known,\
 - Each tree we fit is typically very small with just a few terminal nodes, so we go from *higher bias* (because of the simpler trees) and *lower variance* (because of the less amount of predictors in the model), to a **lower bias** (because we are making the tree more complex as we go and let the model learn) and a **slight increase in variance** (because we are making the model have more predictors).
 
-In this case we need to make cleaver choices (i.e. do tuning) for these parameters: the number of total trees $B$ because in this case, not as in bagging or random forest, we could overfit with too many trees; the learning rate or shrinkage parameter $\lambda$, and if too small we can end up never achieving that reduction in variance, while if too big we may overfit too easily; and finally $d$, the number of splits in each tree. We will set $\lambda=0.01$ for **stamps** (i.e. $d=1$).
+|     In this case we need to make cleaver choices (i.e. do tuning) for these parameters: the number of total trees $B$ because in this case, not as in bagging or random forest, we could overfit with too many trees; the learning rate or shrinkage parameter $\lambda$, and if too small we can end up never achieving that reduction in variance, while if too big we may overfit too easily; and finally $d$, the number of splits in each tree. We will set $\lambda=0.01$ for **stamps** (i.e. $d=1$).
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE, cache=TRUE}
 boost_spec <- boost_tree(trees = 5000, tree_depth = 1, learn_rate = 0.001) %>%
@@ -449,11 +449,11 @@ boost_fit <- fit(boost_wf, data=PCOS_training)
 
 ```
 
-The boosted model has a estimated test accuracy of 0.866 and a test error of around 0.144. This does a little worse than the pruned tree alone and also somehow closer to the test error rate that we got from the bagged and random forest one.
+|     The boosted model has a estimated test accuracy of 0.866 and a test error of around 0.144. This does a little worse than the pruned tree alone and also somehow closer to the test error rate that we got from the bagged and random forest one.
 
 ### 2.4.8 Final Model for Trees: Pruned Decision Tree!
 
-Based on the estimated test classification accuracy/error (of around 9%), I would choose the pruned decision tree. Other than having the lowest test error rate, the pruned tree has the advantage, over the random forest and boost models for example, to be easily viewable as an actual tree graph. Additionally, having done a subselection of variables thanks to the pruning process, allows us to have in the model only the most important ones which are:\
+|     Based on the estimated test classification accuracy/error (of around 9%), I would choose the pruned decision tree. Other than having the lowest test error rate, the pruned tree has the advantage, over the random forest and boost models for example, to be easily viewable as an actual tree graph. Additionally, having done a subselection of variables thanks to the pruning process, allows us to have in the model only the most important ones which are:\
 - `Follicle No. (R)`: the number of follicles counted in the respondent's right ovary .
 
 - `Follicle No. (L)`: the number of follicles counted in the respondent's left ovary .\
@@ -463,18 +463,23 @@ Based on the estimated test classification accuracy/error (of around 9%), I woul
   
 
 # 3. Results
-Based on the models we fit to predict a PMOS diagnosis based on the dataset we have pretty good prediction accuracy, in order here is the table:  
+|     Based on the models we fit to predict a PMOS diagnosis based on the dataset we have pretty good prediction accuracy, in order here is the table:  
 
 
 | Model Name | Prediction Accuracy | Predictors Chosen/Used |
 |----------------|-----------------|------------------------|
 | Stepwise Selection (Forward) | $\approx 0.882$ | 11 |
 | LASSO | $\approx 0.889$ | 16 |
-| GAM | $\approx 0.881$ | 3 |
+| GAM | $\approx 0.844$ | 3 |
 | Tree (Pruned) | $\approx 0.911$ | 4 |
 
-## 3.1 Chosen Model: Pruned Tree
-The chosen model based on accuracy and predictors chosen (based on all 42 of them) is the pruned tree also, because the pruned tree is graphable and easy to communicate to an outside viewer (e.g. a patient) and a practitioner stakeholder (e.g. a doctor).   
+## 3.1 Chosen Model & Limitations: Pruned Tree
+|     The chosen model based on accuracy and predictors chosen (based on all 42 of them) is the pruned tree also, because the pruned tree is graphable and easy to communicate to an outside viewer (e.g. a patient) and a practitioner stakeholder (e.g. a doctor).   
+Additionally, we want to make it clear that our analysis and hope to help physicians and women in getting ahead of a diagnosis, *our model has no presumption to be in the place of a diagnosis*.  
+|     The science behind medicine research, including doctors' knowledge, should be the first point of contact in getting any type of syndrome's diagnosis.  
+Our best hopes goes to women in getting **prevention** more often when they notice something is odd from their menstrual cycles, hair growth or weight gain (predictors the models chose and that are easy to self-assess). While still a less intensive and expensive screening is needed to detect follicle number in the right and left ovaries to primarily have the whole picture for the pruned tree to be readable, still the presence of these categorical and easy-to-self-assess models permits this graph to be comfortably accessed any time. This applies especially in many PCOS-under-diagnosed places in the world where access to ultrasound screenings or basic utilities such as a internet connection may not be available at all primary care or hospitals.  
+
+|     We are proud to have at least thought of contributing to a under-funded and under-valued syndrome such as PMOS which affects roughly 1 woman every 10 in the world. We hear you and we hope that more research funding and interest could sprout a better (i.e. more holistic) understanding of this syndrome. 
 
 
 
@@ -485,32 +490,32 @@ The dataset "Polycystic ovary syndrome (PCOS)" by Kottarathil, P. that we used c
 
 # 4. References
 
-Christ, J. P., & Cedars, M. I. (2023). Current guidelines for diagnosing PCOS. Diagnostics, 13(6), Article 1113. <https://doi.org/10.3390/diagnostics13061113>
+|     Christ, J. P., & Cedars, M. I. (2023). Current guidelines for diagnosing PCOS. Diagnostics, 13(6), Article 1113. <https://doi.org/10.3390/diagnostics13061113>
 
 
 
-Elmannai, H., El-Rashidy, N., Mashal, I., Alohali, M. A., Farag, S., El-Sappagh, S., & Saleh, H. (2023). Polycystic ovary syndrome detection machine learning model based on optimized feature selection and explainable artificial intelligence. Diagnostics, 13(8), Article 1506. <https://doi.org/10.3390/diagnostics13081506>
+|     Elmannai, H., El-Rashidy, N., Mashal, I., Alohali, M. A., Farag, S., El-Sappagh, S., & Saleh, H. (2023). Polycystic ovary syndrome detection machine learning model based on optimized feature selection and explainable artificial intelligence. Diagnostics, 13(8), Article 1506. <https://doi.org/10.3390/diagnostics13081506>
 
 
 
-Hdaib, D., Almajali, N., Alquran, H., Mustafa, W. A., Al-Azzawi, W., & Alkhayyat, A. (2022). Detection of polycystic ovary syndrome (PCOS) using machine learning algorithms. In 2022 5th International Conference on Engineering Technology and Its Applications (IICETA) (pp. 532–536). IEEE. <https://doi.org/10.1109/IICETA54559.2022.9888677>
+|     Hdaib, D., Almajali, N., Alquran, H., Mustafa, W. A., Al-Azzawi, W., & Alkhayyat, A. (2022). Detection of polycystic ovary syndrome (PCOS) using machine learning algorithms. In 2022 5th International Conference on Engineering Technology and Its Applications (IICETA) (pp. 532–536). IEEE. <https://doi.org/10.1109/IICETA54559.2022.9888677>
 
 
 
-Khan, I., & Khare, B. K. (2026). Diagnosis of polycystic ovary syndrome (PCOS) using TabNet and BiLSTM with attention model. Health Systems, 15(3), 207–222. <https://doi.org/10.1080/20476965.2025.2601099>
+|     Khan, I., & Khare, B. K. (2026). Diagnosis of polycystic ovary syndrome (PCOS) using TabNet and BiLSTM with attention model. Health Systems, 15(3), 207–222. <https://doi.org/10.1080/20476965.2025.2601099>
 
 
 
-Maranhão, G. B. de A., Freitas, W. W. L., de Miranda, B. A., Lins, C. S., et al. (2026). Predicting polycystic ovary syndrome using statistical data integration and machine learning with low-cost information. Neural Computing and Applications, 38, Article 573. <https://doi.org/10.1007/s00521-026-12211-y>
+|     Maranhão, G. B. de A., Freitas, W. W. L., de Miranda, B. A., Lins, C. S., et al. (2026). Predicting polycystic ovary syndrome using statistical data integration and machine learning with low-cost information. Neural Computing and Applications, 38, Article 573. <https://doi.org/10.1007/s00521-026-12211-y>
 
 
 
-Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group. (2004). Revised 2003 consensus on diagnostic criteria and long-term health risks related to polycystic ovary syndrome. Fertility and Sterility, 81(1), 19–25. <https://doi.org/10.1016/j.fertnstert.2003.10.004>
+|     Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group. (2004). Revised 2003 consensus on diagnostic criteria and long-term health risks related to polycystic ovary syndrome. Fertility and Sterility, 81(1), 19–25. <https://doi.org/10.1016/j.fertnstert.2003.10.004>
 
 
 
-Teede, H. J., Khomami, M. B., Morman, R., Laven, J. S. E., Joham, A. E., Costello, M. F., et al. (2026). Polyendocrine metabolic ovarian syndrome, the new name for polycystic ovary syndrome: A multistep global consensus process. The Lancet. [https://doi.org/10.1016/S0140-6736(26)00717-8](https://doi.org/10.1016/S0140-6736(26)00717-8){.uri}
+|     Teede, H. J., Khomami, M. B., Morman, R., Laven, J. S. E., Joham, A. E., Costello, M. F., et al. (2026). Polyendocrine metabolic ovarian syndrome, the new name for polycystic ovary syndrome: A multistep global consensus process. The Lancet. [https://doi.org/10.1016/S0140-6736(26)00717-8](https://doi.org/10.1016/S0140-6736(26)00717-8){.uri}
 
 
 
-World Health Organization. (2026, January 22). Polycystic ovary syndrome. <https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome>
+|     World Health Organization. (2026, January 22). Polycystic ovary syndrome. <https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome>
