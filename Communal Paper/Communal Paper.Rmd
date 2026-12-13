@@ -257,7 +257,6 @@ lasso_pred |>
 
 ```
 
-# Data:
 
 ```{r ,include=FALSE}
 PCOS_csv <- read_csv("PCOS.csv")
