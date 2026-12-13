@@ -94,20 +94,17 @@ kable(col.names = c("Metric",
                     "Estimate"))
 ```
 
-## Interpretation of GAM
-# ```{r}
-# recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
-#                       data = PCOS_training) |>
-#   step_ns(`Follicle No. (R)`, deg_free = tune())
-# 
-# tune_wf <- workflow() |> add_recipe(recipe_tune) |> add_model(log_spec)
-# 
-# tuned <- tune_grid(tune_wf, folds,
-#                    grid = tibble(deg_free = 1:6),
-#                    metrics = mset)
-# autoplot( tuned) + 
-#   labs(title = "Testing Degrees of freedom for Follicle No. R")
-# ```
+ Interpretation of GAM
+```{r}
+ recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data = PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = tune())
+tune_wf <- workflow() |> 
+  add_recipe(recipe_tune) |> 
+  add_model(log_spec)
+tuned <- tune_grid(tune_wf, folds, grid = tibble(deg_free = 1:6), metrics = mset) 
+autoplot( tuned) +
+   labs(title = "Testing Degrees of freedom for Follicle No. R")
+```
 The best possible degrees of freedom for the GAM is 1.
 ```{r}
 recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
@@ -130,6 +127,14 @@ Running a 10 fold CV to compare the results that signified the best degree of fr
 
 
 
+```{r}
+collect_metrics(res_ns)
+```
+
+
+```{r}
+collect_metrics(res_lin)
+```
 
 
 
