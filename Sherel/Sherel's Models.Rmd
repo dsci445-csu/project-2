@@ -16,7 +16,7 @@ library(ggplot2)
 
 ## Data:
 
-```{r}
+```{r ,include=FALSE}
 PCOS_csv <- read_csv("PCOS.csv")
 PCOS_cleaned <- PCOS_csv |>
   # Force hormone columns to be numeric (turns strings like "a" into NA)
@@ -36,10 +36,6 @@ PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
 PCOS_training <- training(PCOS_splits)
 PCOS_testing <- testing(PCOS_splits)
 ```
-```{r}
-head(PCOS_testing)
-```
-
 
 
 ## Why a Generalized Additive model (GAM)?
@@ -53,7 +49,7 @@ Since the result of the GAM showed that the best degree of freedom would be 1 we
 
 Fit Auto-Smoothing Metrics
 
-```{r}
+```{r,include=FALSE}
 gam_spec <- gen_additive_mod() |>
   set_engine("mgcv") |>
   set_mode("classification")
@@ -65,7 +61,7 @@ gam_fit <- gam_spec |>
   fit(pcos~s(follicle_no_r) + hair_growth_y_n + weight_gain_y_n, data = pcos_training)
 ```
 Auto-Smoothing Metrics
-```{r}
+```{r,include=FALSE}
 ## auto smoothing
 preds  <- augment(gam_fit , new_data = pcos_testing)
 metrics_gam <- preds |> metrics(truth = pcos, estimate = .pred_class)
@@ -78,7 +74,7 @@ kable(col.names = c("Metric",
 ```
 ## Fit Natural Splines (df=6) 
 
-```{r}
+```{r,include=FALSE}
 
 log_spec_df <- logistic_reg()
 
@@ -94,7 +90,7 @@ gam_fit_df  <- fit(gam_wf_df , data = PCOS_training)
 
 ```
 Natural Splines (df=6) Metrics
-```{r}
+```{r,include=FALSE}
 ## df = 6
 preds_df  <- augment(gam_fit_df , new_data = PCOS_testing)
 metrics_gam_df <- preds_df |> metrics(truth = PCOS, estimate = .pred_class)
@@ -109,7 +105,7 @@ kable(col.names = c("Metric",
 ## Result from GAM
 Confusion Matrix for Natural Splines (df=6)
 
-```{r, cm_gam}
+```{r,include=FALSE}
 autoplot(cm_gam , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
@@ -117,7 +113,7 @@ autoplot(cm_gam , type = "heatmap") +
 ```
 Confusion Matrix for Natural Splines (df=6)
 
-```{r, cm_gam_df}
+```{r,include=FALSE}
 autoplot(cm_gam_df , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
@@ -126,7 +122,7 @@ autoplot(cm_gam_df , type = "heatmap") +
            
 10-fold CV:
 
-```{r}
+```{r,include=FALSE}
 recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
                      data = PCOS_training)
 
@@ -141,7 +137,7 @@ res_ns  <- fit_resamples(gam_wf, folds, metrics = mset)
 ```
 
 Checking different Degrees of freedom:
-```{r}
+```{r,include=FALSE}
  recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data = PCOS_training) |>
   step_ns(`Follicle No. (R)`, deg_free = tune())
 tune_wf <- workflow() |> 
@@ -156,12 +152,12 @@ Running a 10 fold CV to compare the results that signified the best degree of fr
 
 Natural Splines Metrics:
 
-```{r}
+```{r,include=FALSE}
 collect_metrics(res_ns)
 ```
 Linear Logistic Metrics:
 
-```{r}
+```{r,include=FALSE}
 collect_metrics(res_lin)
 ```
 
