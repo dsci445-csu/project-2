@@ -259,7 +259,8 @@ lasso_pred |>
 
 
 ```{r ,include=FALSE}
-PCOS_csv <- read_csv("PCOS.csv")
+url <- "https://raw.githubusercontent.com/dsci445-csu/project-2/refs/heads/main/PCOS.csv"
+PCOS_csv <- read.csv(url, stringsAsFactors = FALSE, check.names = FALSE)
 PCOS_cleaned <- PCOS_csv |>
   # Force hormone columns to be numeric (turns strings like "a" into NA)
   mutate(
