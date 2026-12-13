@@ -24,6 +24,10 @@ library(randomForest)
 #install.packages("ranger")
 library(ranger)
 library(vip) ## bagging 
+library(yardstick)
+library(ggplot2)
+library(janitor)
+library(gridExtra)
 ```
 
 
@@ -253,36 +257,164 @@ lasso_pred |>
 
 ```
 
+# Data:
+
+```{r ,include=FALSE}
+PCOS_csv <- read_csv("PCOS.csv")
+PCOS_cleaned <- PCOS_csv |>
+  # Force hormone columns to be numeric (turns strings like "a" into NA)
+  mutate(
+    `II beta-HCG(mIU/mL)` = suppressWarnings(as.numeric(`II beta-HCG(mIU/mL)`)),
+    `AMH(ng/mL)` = suppressWarnings(as.numeric(`AMH(ng/mL)`))
+  ) |>
+  drop_na()
+
+PCOS_cleaned$PCOS <- as.factor(PCOS_cleaned$`PCOS (Y/N)`)
+PCOS_cleaned$`PCOS (Y/N)` <- NULL
+PCOS_cleaned$`Sl. No` <- NULL
+PCOS_cleaned$`Patient File No.` <- NULL
 
 
+PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
+PCOS_training <- training(PCOS_splits)
+PCOS_testing <- testing(PCOS_splits)
+```
 
 # 2.3 Generalized Additive Model (GAM)
 
-```{r, include=FALSE}
 
-log_spec <- logistic_reg()
+# 2.3.1 Why a Generalized Additive model (GAM)?
 
-recipe_gam <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
+ 
+GAM's are utilized to model and test non-linearity while avoiding making a guess at the shape of the data initially. 
+Since GAMs learn shape from the data there is no need to specify any transforms. 
+This model can look more closely at the behavior of a feature relative to the data, making it interesting to look at this extension of a standard logistic regression model with greater flexibility. 
+
+# 2.3.2 The GAM 
+
+# 2.3.2.1 Fit Auto-Smoothing GAM
+
+```{r, echo=FALSE}
+gam_spec <- gen_additive_mod() |>
+  set_engine("mgcv") |>
+  set_mode("classification")
+pcos_training <- clean_names(PCOS_training)
+pcos_testing <- clean_names(PCOS_testing)
+
+
+gam_fit <- gam_spec |>
+  fit(pcos~s(follicle_no_r) + hair_growth_y_n + weight_gain_y_n, data = pcos_training)
+gam_fit
+```
+Suggested total degrees of freedom is 5.26 so I ran a natural spline using 6 degrees of freedom. 
+
+# 2.3.2. Auto-Smoothing GAM Metrics
+```{r,echo=FALSE}
+## auto smoothing
+preds  <- augment(gam_fit , new_data = pcos_testing)
+metrics_gam <- preds |> metrics(truth = pcos, estimate = .pred_class)
+cm_gam  <-preds |> conf_mat(truth = pcos, estimate = .pred_class)
+metrics_gam  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate")) 
+
+```
+# 2.3.2.1 Fit GAM Natural Splines (df=6) 
+
+```{r,echo=FALSE}
+
+log_spec_df <- logistic_reg()
+
+recipe_gam_df  <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
   step_ns(`Follicle No. (R)`, deg_free = 6)
 
-gam_wf <- workflow() |>
-  add_recipe(recipe_gam) |>
-  add_model(log_spec)
-gam_fit <- fit(gam_wf, data = PCOS_training)
+gam_wf_df  <- workflow() |>
+  add_recipe(recipe_gam_df ) |>
+  add_model(log_spec_df)
 
+gam_fit_df  <- fit(gam_wf_df , data = PCOS_training)
+
+
+```
+## GAM Natural Splines (df=6) Metrics
+```{r,echo=FALSE}
+## df = 6
+preds_df  <- augment(gam_fit_df , new_data = PCOS_testing)
+metrics_gam_df <- preds_df |> metrics(truth = PCOS, estimate = .pred_class)
+cm_gam_df  <-preds_df |> conf_mat(truth = PCOS, estimate = .pred_class)
+metrics_gam_df  |>
+kable(col.names = c("Metric",
+                    "Estimator",
+                    "Estimate"))
 ```
 
 
+# 2.3.3 Result from GAM
+# 2.3.3.1 Confusion Matrix's
+Confusion Matrix for Auto-Smoothing GAM
 
-## 2.3.1 Why a GAM?
-
-|     Since this relationship of predicted PCOS diagnosis and its predictors is most likely not linear, I figured it would be interesting to look at an extension of a standard logistic regression model. 
-
-## 2.3.2 Result from GAM
-```{r}
-augment(gam_fit, new_data = PCOS_testing) |> metrics(truth = PCOS, estimate = .pred_class)
+```{r, warning=FALSE, echo=FALSE, message=FALSE}
+CM_AS <-autoplot(cm_gam , type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  ggtitle( "GAM Auto Smoothing")
 ```
-## 2.3.3 Interpretation of GAM
+
+
+```{r, warning=FALSE, echo=FALSE, message=FALSE}
+CM_DF<- autoplot(cm_gam_df , type = "heatmap") +
+  scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
+  theme(legend.position = "right") +
+  ggtitle( "GAM Natural Splines (df=6)")
+```
+```{r, echo=FALSE, fig.width=10}
+grid.arrange(CM_AS, CM_DF, ncol=2)
+```
+
+           
+# 2.3.3.2  Comparison: 10-fold CV and Natural Splines (df= 6) GAM 
+
+```{r,echo=FALSE}
+recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
+                     data = PCOS_training)
+
+lin_wf <- workflow() |> add_recipe(recipe_lin) |> add_model(log_spec_df)
+
+folds <- vfold_cv(PCOS_training, v = 10, repeats = 5, strata = PCOS)
+mset  <- metric_set(roc_auc, accuracy, kap, mn_log_loss)
+
+res_lin <- fit_resamples(lin_wf, folds, metrics = mset)
+res_ns  <- fit_resamples(gam_wf_df, folds, metrics = mset)
+
+```
+
+# 2.3.3.3 Checking different Degrees of freedom:
+```{r,echo=FALSE, fig.align='left', message=FALSE}
+ recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data = PCOS_training) |>
+  step_ns(`Follicle No. (R)`, deg_free = tune())
+tune_wf <- workflow() |> 
+  add_recipe(recipe_tune) |> 
+  add_model(log_spec_df)
+tuned <- tune_grid(tune_wf, folds, grid = tibble(deg_free = 1:6), metrics = mset) 
+autoplot( tuned) +
+   labs(title = "Testing Degrees of freedom for Follicle No. R")
+```
+
+Running a 10 fold CV to compare the results that signified the best degree of freedom to be 1, we confirm with similar results expressing that the feature representing Right ovary follicle count (Follicle No. R) acts linearly.   
+
+# 2.3.3.4 Natural Splines Metrics:
+
+```{r, echo=FALSE}
+collect_metrics(res_ns)
+```
+# 2.3.3.5 Linear Logistic Metrics:
+
+```{r, echo=FALSE}
+collect_metrics(res_lin)
+```
+
+The Linear logistic fit has a Slightly higher accuracy of 0.898, while the natural spline has accuracy of 0.896 further proving that Follicle No. (R) is linearly related to the PMOS diagnosis.
+
 
 
 ## 2.4 Tree-Based Models
