@@ -300,7 +300,7 @@ gam_fit <- gam_spec |>
   fit(pcos~s(follicle_no_r) + hair_growth_y_n + weight_gain_y_n, data = pcos_training)
 gam_fit
 ```
-Suggested total degrees of freedom is 5.26 so I ran a natural spline using 6 degrees of freedom. 
+Suggested total degrees of freedom is 6.76 so I ran a natural spline using 7 degrees of freedom. 
 
 # 2.3.2. Auto-Smoothing GAM Metrics
 ```{r,echo=FALSE}
@@ -315,14 +315,14 @@ kable(col.names = c("Metric",
                     "Estimate")) 
 
 ```
-# 2.3.2.1 Fit GAM Natural Splines (df=6) 
+# 2.3.2.1 Fit GAM Natural Splines (df=7) 
 
 ```{r,echo=FALSE}
 set.seed(44)
 log_spec_df <- logistic_reg()
 
 recipe_gam_df  <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
-  step_ns(`Follicle No. (R)`, deg_free = 6)
+  step_ns(`Follicle No. (R)`, deg_free = 7)
 
 gam_wf_df  <- workflow() |>
   add_recipe(recipe_gam_df ) |>
@@ -332,10 +332,10 @@ gam_fit_df  <- fit(gam_wf_df , data = PCOS_training)
 
 
 ```
-## GAM Natural Splines (df=6) Metrics
+## GAM Natural Splines (df=7) Metrics
 ```{r,echo=FALSE}
 set.seed(44)
-## df = 6
+## df = 7
 preds_df  <- augment(gam_fit_df , new_data = PCOS_testing)
 metrics_gam_df <- preds_df |> metrics(truth = PCOS, estimate = .pred_class)
 cm_gam_df  <-preds_df |> conf_mat(truth = PCOS, estimate = .pred_class)
@@ -363,14 +363,14 @@ set.seed(44)
 CM_DF<- autoplot(cm_gam_df , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
-  ggtitle( "GAM Natural Splines (df=6)")
+  ggtitle( "GAM Natural Splines (df=7)")
 ```
 ```{r, echo=FALSE, fig.width=10, out.width="70%"}
 grid.arrange(CM_AS, CM_DF, ncol=2)
 ```
-
+These two confusion matrices result in the same classification accuracy correct true negative diagnosis of PMOS being 86 and true positive being 28. 
            
-# 2.3.3.2  Comparison: 10-fold CV and Natural Splines (df= 6) GAM 
+# 2.3.3.2  Comparison: 10-fold CV and Natural Splines (df = 7) GAM 
 
 ```{r,echo=FALSE}
 set.seed(44)
@@ -395,12 +395,12 @@ set.seed(44)
 tune_wf <- workflow() |> 
   add_recipe(recipe_tune) |> 
   add_model(log_spec_df)
-tuned <- tune_grid(tune_wf, folds, grid = tibble(deg_free = 1:6), metrics = mset) 
+tuned <- tune_grid(tune_wf, folds, grid = tibble(deg_free = 1:7), metrics = mset) 
 autoplot( tuned) +
    labs(title = "Testing Degrees of freedom for Follicle No. R")
 ```
 
-Running a 10 fold CV to compare the results that signified the best degree of freedom to be 1, we confirm with similar results expressing that the feature representing Right ovary follicle count (Follicle No. R) acts linearly.   
+Running a 10 fold CV to compare the results that signified the best degree of freedom does not have a particular trend for affecting the accuracy of the GAM with natural splines.   
 
 # 2.3.3.4 Natural Splines Metrics:
 
@@ -415,8 +415,7 @@ set.seed(44)
 collect_metrics(res_lin)
 ```
 
-The Linear logistic fit has a Slightly higher accuracy of 0.894, while the natural spline has accuracy of 0.897 further proving that Follicle No. (R) is linearly related to the PMOS diagnosis.
-
+The Natural Spline (df=7) GAM results in an accuracy of 0.894, while the Linear logistic fit has accuracy of 0.897 further proving that Follicle No. (R) is linearly related to the PMOS diagnosis.
 
 
 ## 2.4 Tree-Based Models
