@@ -7,7 +7,7 @@ header-includes:
   - \usepackage{setspace}
   - \onehalfspacing
 date: "`r format(Sys.Date(), '%B %d, %Y')`"
-geometry: margin=0.8in
+geometry: margin=0.7in
 ---
 
 
@@ -34,6 +34,7 @@ library(gridExtra)
 
 ```{r, include=FALSE}
 #cleaning the data and dividing it into training and test
+set.seed(44)
 url <- "https://raw.githubusercontent.com/dsci445-csu/project-2/refs/heads/main/PCOS.csv"
 PCOS_csv <- read.csv(url, stringsAsFactors = FALSE, check.names = FALSE)
 PCOS_csv$`II beta-HCG(mIU/mL)`[124] <- 1.99 #the typo as "1.99."
@@ -63,18 +64,6 @@ PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
 PCOS_training <- training(PCOS_splits)
 PCOS_testing <- testing(PCOS_splits)
 ```
-
-
-
-
-### Summary of Abbreviations (for us, not to be submitted)
-
-ML -- Machine Learning.
-
-PMOS -- Polyendocrine Metabolic Ovarian Syndrome.
-
-PCOS -- Polycystic Ovarian Syndrome.
-
 
 # 1. Literature & Motivation
 
@@ -179,7 +168,7 @@ knitr::kable(stepwise_df, align = c("l", "c", "c"), escape = FALSE)
 
 ### 2.2.2 Selecting a Lambda
 
-```{r include= FALSE}
+```{r include= FALSE, out.width="60%", fig.width=7, fig.height=5}
 lasso_recipe <- recipe(PCOS ~., data = PCOS_training)|>
   step_normalize(all_numeric_predictors())|>
   step_dummy(all_nominal_predictors(), -all_outcomes())
@@ -284,28 +273,6 @@ lasso_pred |>
 ```
 
 
-```{r ,include=FALSE}
-url <- "https://raw.githubusercontent.com/dsci445-csu/project-2/refs/heads/main/PCOS.csv"
-PCOS_csv <- read.csv(url, stringsAsFactors = FALSE, check.names = FALSE)
-PCOS_cleaned <- PCOS_csv |>
-  # Force hormone columns to be numeric (turns strings like "a" into NA)
-  mutate(
-    `II beta-HCG(mIU/mL)` = suppressWarnings(as.numeric(`II beta-HCG(mIU/mL)`)),
-    `AMH(ng/mL)` = suppressWarnings(as.numeric(`AMH(ng/mL)`))
-  ) |>
-  drop_na()
-
-PCOS_cleaned$PCOS <- as.factor(PCOS_cleaned$`PCOS (Y/N)`)
-PCOS_cleaned$`PCOS (Y/N)` <- NULL
-PCOS_cleaned$`Sl. No` <- NULL
-PCOS_cleaned$`Patient File No.` <- NULL
-
-
-PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
-PCOS_training <- training(PCOS_splits)
-PCOS_testing <- testing(PCOS_splits)
-```
-
 # 2.3 Generalized Additive Model (GAM)
 
 
@@ -320,7 +287,7 @@ This model can look more closely at the behavior of a feature relative to the da
 
 # 2.3.2.1 Fit Auto-Smoothing GAM
 
-```{r, echo=FALSE}
+```{r, echo=FALSE, results='hide'}
 set.seed(44)
 gam_spec <- gen_additive_mod() |>
   set_engine("mgcv") |>
@@ -398,7 +365,7 @@ CM_DF<- autoplot(cm_gam_df , type = "heatmap") +
   theme(legend.position = "right") +
   ggtitle( "GAM Natural Splines (df=6)")
 ```
-```{r, echo=FALSE, fig.width=10}
+```{r, echo=FALSE, fig.width=10, out.width="70%"}
 grid.arrange(CM_AS, CM_DF, ncol=2)
 ```
 
@@ -421,7 +388,7 @@ res_ns  <- fit_resamples(gam_wf_df, folds, metrics = mset)
 ```
 
 # 2.3.3.3 Checking different Degrees of freedom:
-```{r,echo=FALSE, fig.align='left', message=FALSE}
+```{r,echo=FALSE, fig.align='left', message=FALSE, out.width="70%"}
 set.seed(44)
  recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data = PCOS_training) |>
   step_ns(`Follicle No. (R)`, deg_free = tune())
@@ -448,7 +415,7 @@ set.seed(44)
 collect_metrics(res_lin)
 ```
 
-The Linear logistic fit has a Slightly higher accuracy of 0.898, while the natural spline has accuracy of 0.896 further proving that Follicle No. (R) is linearly related to the PMOS diagnosis.
+The Linear logistic fit has a Slightly higher accuracy of 0.894, while the natural spline has accuracy of 0.897 further proving that Follicle No. (R) is linearly related to the PMOS diagnosis.
 
 
 
@@ -488,31 +455,38 @@ PCOS_testing <- testing(PCOS_splits)
 
 ### 2.4.1 Why a Tree-Based Model?
 
-|     Tree-Based models are non-parametric and supervised set of methods that we can use for both regression and classification as in this case).\
-Tree models segments the predictor space into simpler regions, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs. Our first reason behind fitting a tree is that they are simple to fit, simple to interpret and, most importantly, the results are easy to communicate to an outside viewer (such as a doctor or a nurse in this case).
+|     Tree-Based models are non-parametric and supervised set of methods that we can use for both regression and classification as in this case).  
+
+|     Tree models segments the predictor space into simpler regions, and within each region, they predict the outcome based on the mode of training observations in the region to which it belongs. Our first reason behind fitting a tree is that they are simple to fit, simple to interpret and, most importantly, the results are easy to communicate to an outside viewer (such as a doctor or a nurse in this case).
 
 ### 2.4.2 Building a Classification Tree
 
-|     As noticed above, building a classification tree starts with splitting up the space in cleaver ways. While for regression trees we could use Recursive Binary Splitting: pick the splitting that minimizes Residual Sum of Squares (RSS), for classification we need to use, because of the non-continuous nature of the outcome, either of these 2 methods:\
+|     As noticed above, building a classification tree starts with splitting up the space in cleaver ways. While for regression trees we could use Recursive Binary Splitting: pick the splitting that minimizes Residual Sum of Squares (RSS), for classification we need to use, because of the non-continuous nature of the outcome, either of these 2 methods:  
+
 - **Gini Index**: $G= \sum_{k=1}^K \hat p_{mk}(1-\hat p_{mk})$, which is a variation of a Bernoulli trial's variance ($p(1-p)$) and measures the total variance across the $k$ classes. A low $G$ value (when $\hat p_{mk} \approx 0,\text{or} \approx1$) indicates that no terminal node is primarily including only observations from one class, while a large $G$ value (when $\hat p_{mk} \approx 0.5$) indicates that that terminal node includes primarily only observation from that class (purer node).\
 - **Entropy**: $D=- \sum_{k=1}^K \hat p_{mk} log (\hat p_{mk})$. A low $D$ (when $\hat p_{mk} \approx 0$) implies purer nodes, a large $D$ (when $\hat p_{mk} \approx 0.5$) implies that no node contain primarily observations from that one class $k$.\
 One big *caveat* is that these measures to evaluate the quality of the split (either Gini or Entropy) are very useful in cases when the data is balanced. In our case, the percentage of `PCOS=1` over the total is around 32.65%, so either measures may give not much of an advantage than merely using **Classification Error** defined as $\text {I} (y_i \ne \hat y_i)$, i.e. the sum of observations for which the predicted one is not the same as the actual one.\
 We will use Classification Error to define our classification tree splitting and to assess its performance. Below there are the code and attached results:
 
-|     The decision tree (non-pruned) has 10 terminal nodes and considering every single predictor yields an accuracy of around 83 %, so a test error rate of around 17%. The most important predictor is `Follicle No. (R)`.\
-Not great test error... This could be due to the fact that there are 41 predictors and we may have overfitted the data because of the resulting tree being too complex.\
+|     The decision tree (non-pruned) has 10 terminal nodes and considering every single predictor yields an accuracy of around 83 %, so a test error rate of around 17%. The most important predictor is `Follicle No. (R)`.  
+
+|     Not great test error... This could be due to the fact that there are 41 predictors and we may have overfitted the data because of the resulting tree being too complex.\
 Therefore, we need a way to get a smaller tree, that trades some bias for a huge reduction in variance: **pruning**.\
 This decision tree that we fit achieved a higher accuracy (than around 76%) than what other researchers have found with similar fitting processes using the same dataset (Khan & Khare, 2026).
 
 ### 2.4.3 Pruning
 
-|     The goal of pruning is to subselect a smaller tree from the bigger one, that will yield us the lowest error rate. We could consider every single subtree from the bigger tree, that has so many predictors, and that will make any computer crash because of it being too computational expensive, so we we will use the \*\*Cost Complexity Pruning\* idea: we consider a sequence of trees indexed by a non-negative tuning parameter $\alpha$ (that we can find via 10-fold cross validation (CV)).\
-|     So for each value of $\alpha$, there exists a corresponding subtree such that $T \subset T_0$ where $T_0$ is the whole original unpruned tree, such that we minimize this quantity: $\sum_{m=1}^{|T|} \sum_{x_i \in R_m} (y_i - \hat y_{R_m})^2 + \alpha |T|$, where:\
+|     The goal of pruning is to subselect a smaller tree from the bigger one, that will yield us the lowest error rate. We could consider every single subtree from the bigger tree, that has so many predictors, and that will make any computer crash because of it being too computational expensive, so we we will use the **Cost Complexity Pruning** idea: we consider a sequence of trees indexed by a non-negative tuning parameter $\alpha$ (that we can find via 10-fold cross validation (CV)).  
+
+|     So for each value of $\alpha$, there exists a corresponding subtree such that $T \subset T_0$ where $T_0$ is the whole original unpruned tree, such that we minimize this quantity: $\sum_{m=1}^{|T|} \sum_{x_i \in R_m} (y_i - \hat y_{R_m})^2 + \alpha |T|$, where:  
+
 - $|T|$ is the size of the tree, and therefore we will penalize based on the size of the tree and based on the value of $\alpha$;\
-- $\hat y_{R_m}$ is the predicted response for that region (so `PCOS=0 or 1`);\
+- $\hat y_{R_m}$ is the predicted response for that region (so `PCOS=0 or 1`);  
+
 - $R_m$ is the m$^{th}$ terminal node for the subtree $T$.\
-So we will use 10-fold CV to find the optimal value for the tuning and penalizing parameter $\alpha$ and then fit again over the whole dataset to see the actual accuracy/test error.\
-Below there are the code and attached results:
+So we will use 10-fold CV to find the optimal value for the tuning and penalizing parameter $\alpha$ and then fit again over the whole dataset to see the actual accuracy/test error.  
+
+|     Below there are the code and attached results:
 
 ### 2.4.4 Pruned Tree & Determining Tree Complexity via 10-fold CV
 
@@ -575,24 +549,32 @@ final_tree_fit |>
 
 |     Therefore this seems like the most competitive to parametric methods we could ever be (maybe...) based on the fact that are fitting trees!
 
-|     Despite, in practice we were supposed to end up with a lower variable tree, but we ended up with a similar accuracy (i.e. around the same test error) of around 0.9111111, so a test error of around 0.09 , than the pruned method, maybe because we are fitting 5000 trees.\
-The main result from a bagging tree is given by the **Importance Plot**, so from here we have a sense of which predictor matters most in predicting `PCOS` diagnosis. In this case, we end up that `Follicle No. (R): the number of follicles counted in your right ovary` and `Follicle No. (L): the number of follicles counted in your left ovary` are the two most influential ones, similarly to the pruned tree.
+|     Despite, in practice we were supposed to end up with a lower variable tree, but we ended up with a similar accuracy (i.e. around the same test error) of around 0.9111111, so a test error of around 0.09 , than the pruned method, maybe because we are fitting 5000 trees.  
+
+|     The main result from a bagging tree is given by the **Importance Plot**, so from here we have a sense of which predictor matters most in predicting `PCOS` diagnosis. In this case, we end up that `Follicle No. (R): the number of follicles counted in your right ovary` and `Follicle No. (L): the number of follicles counted in your left ovary` are the two most influential ones, similarly to the pruned tree.
 
 ### 2.4.6 Random Forest
 
-|     One main limitation of bagged trees is that the number of predictors each tree is allowed to have is always the same, which could mean that a very-influential predictor may appear always on top of the importance plot and every tree may end up choosing it as a first decision split. This makes all the other predictors not able to "compete" with their significance against the most-significant one. Here is why *random forests* provide the idea of *Bagging* but with a freer prediction count per tree.\
-|     In fact random forests work as:\
-- While building the trees, a random sample of size $M$ predictors is chosen as the split candidates from the full set of $p$ predictors,\
-- Each time the tree is built, there is a different sample of predictors being chosen,\
+|     One main limitation of bagged trees is that the number of predictors each tree is allowed to have is always the same, which could mean that a very-influential predictor may appear always on top of the importance plot and every tree may end up choosing it as a first decision split. This makes all the other predictors not able to "compete" with their significance against the most-significant one. Here is why *random forests* provide the idea of *Bagging* but with a freer prediction count per tree.  
+
+|     In fact random forests work as: 
+
+- While building the trees, a random sample of size $M$ predictors is chosen as the split candidates from the full set of $p$ predictors,  
+
+- Each time the tree is built, there is a different sample of predictors being chosen,  
+
 - It is based on $M$ and if $M=p$ then we are just fitting bagging, while as $M<p$ we get a better variance reduction than bagging because now each tree is more uncorrelated with the other trees because they are using different predictors,
 
-|     The random forest accuracy is of around 0.8962963, meaning that our test error is of around 11%, a little worse than the bagging model, but definitely better than the unpruned decision tree. Talking about importance, also from this model we end up having that both `Follicle No. (R)/(L)` are the most important predictors in estimating `PCOS` diagnosis.\
+|     The random forest accuracy is of around 0.8962963, meaning that our test error is of around 11%, a little worse than the bagging model, but definitely better than the unpruned decision tree. Talking about importance, also from this model we end up having that both `Follicle No. (R)/(L)` are the most important predictors in estimating `PCOS` diagnosis.  
+
 This random forest model that we fit achieved a higher accuracy (than around 88%) than what other researchers have found with similar fitting processes using the same dataset (Khan & Khare, 2026).
 
 ### 2.4.7 Boosting
 
-|     The main limitation of bagging, or random forests, is that we are fitting the same decision tree for each of the subsets of the original training data, then we can introduce **Boosting** which allows us to fit a tree iteratively-based:\
-- the Boosted Tree learns slowly, so that we can avoid overfitting, in fact based on a current model, we fit a decision tree to the classification errors (residuals) and add that new tree to our original fitted function ($\hat f(x)$) to update the information known,\
+|     The main limitation of bagging, or random forests, is that we are fitting the same decision tree for each of the subsets of the original training data, then we can introduce **Boosting** which allows us to fit a tree iteratively-based:  
+
+- the Boosted Tree learns slowly, so that we can avoid overfitting, in fact based on a current model, we fit a decision tree to the classification errors (residuals) and add that new tree to our original fitted function ($\hat f(x)$) to update the information known;  
+
 - Each tree we fit is typically very small with just a few terminal nodes, so we go from *higher bias* (because of the simpler trees) and *lower variance* (because of the less amount of predictors in the model), to a **lower bias** (because we are making the tree more complex as we go and let the model learn) and a **slight increase in variance** (because we are making the model have more predictors).
 
 |     In this case we need to make cleaver choices (i.e. do tuning) for these parameters: the number of total trees $B$ because in this case, not as in bagging or random forest, we could overfit with too many trees; the learning rate or shrinkage parameter $\lambda$, and if too small we can end up never achieving that reduction in variance, while if too big we may overfit too easily; and finally $d$, the number of splits in each tree. We will set $\lambda=0.01$ for **stamps** (i.e. $d=1$).
@@ -620,7 +602,8 @@ boost_fit <- fit(boost_wf, data=PCOS_training)
 
 ### 2.4.8 Final Model for Trees: Pruned Decision Tree!
 
-|     Based on the estimated test classification accuracy/error (of around 9%), I would choose the pruned decision tree. Other than having the lowest test error rate, the pruned tree has the advantage, over the random forest and boost models for example, to be easily viewable as an actual tree graph. Additionally, having done a subselection of variables thanks to the pruning process, allows us to have in the model only the most important ones which are:\
+|     Based on the estimated test classification accuracy/error (of around 9%), I would choose the pruned decision tree. Other than having the lowest test error rate, the pruned tree has the advantage, over the random forest and boost models for example, to be easily viewable as an actual tree graph. Additionally, having done a subselection of variables thanks to the pruning process, allows us to have in the model only the most important ones which are:  
+
 - `Follicle No. (R)`: the number of follicles counted in the respondent's right ovary .
 
 - `Follicle No. (L)`: the number of follicles counted in the respondent's left ovary .\
@@ -646,16 +629,28 @@ Additionally, we want to make it clear that, while we hope our analysis helps ph
 |     The science behind medicine research, including doctors' knowledge, should be the first point of contact in getting any type of syndrome's diagnosis.  
 Our best hopes goes to women in getting **prevention** more often when they notice something is unusual in their menstrual cycles, hair growth or weight gain (predictors the models chose and that are easy to self-assess). While a less intensive and expensive screening is still needed to detect follicle number in the right and left ovaries to primarily have the whole picture for the pruned tree to be readable, still the presence of these categorical and easy-to-self-assess models permits this graph to be comfortably accessed any time. This applies especially in many PCOS-under-diagnosed places in the world where access to ultrasound screenings or basic utilities such as a internet connection may not be available at all primary care or hospitals.  
 
-|     We are proud to have at least thought of contributing to a under-funded and under-valued syndrome such as PMOS which affects roughly 1 woman every 10 in the world. We hear you and we hope that more research funding and interest could sprout a better (i.e. more holistic) understanding of this syndrome. 
+|     We are proud to have at least thought of contributing to a under-funded and under-valued syndrome such as PMOS which affects roughly 1 woman every 10 in the world.   
+We hear you and we hope that more research funding and interest could sprout a better (i.e. more holistic) understanding of this syndrome as much as a deeper dive in its definition. 
+
+  
+    
+      
+        
+          
+            
+              
+  
+    
+Thank you!
+
+\newpage
 
 
-
-
-# Data Availability Statement
+# 4.0 Data Availability Statement
 
 The dataset "Polycystic ovary syndrome (PCOS)" by Kottarathil, P. that we used comes from the publicly available source in Kaggle available from 2023 <https://www.kaggle.com/datasets/prasoonkottarathil/polycystic-ovary-syndrome-pcos>.
 
-# 4. References
+# 4.1 References
 
 |     Christ, J. P., & Cedars, M. I. (2023). Current guidelines for diagnosing PCOS. Diagnostics, 13(6), Article 1113. <https://doi.org/10.3390/diagnostics13061113>
 
