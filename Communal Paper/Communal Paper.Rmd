@@ -78,9 +78,9 @@ PCOS -- Polycystic Ovarian Syndrome.
 
 # 1. Literature & Motivation
 
-|     Polyendocrine Metabolic Ovarian Syndrome (PMOS), previously known as Polycystic Ovarian Syndrome (PCOS), is hormonal condition affecting roughly 10% of women worldwide, especially in their fertile years (Teede et al., 2026; World Health Organization, 2026). The name changed recently after a medical consensus regarding the nature of the causes of PMOS, moving from focusing solely on the ovaries' cysts to a more holistic viewpoint (Teede et al., 2026). 
+|     Polyendocrine Metabolic Ovarian Syndrome (PMOS), previously known as Polycystic Ovarian Syndrome (PCOS), is a hormonal condition affecting roughly 10% of women worldwide, especially in their fertile years (Teede et al., 2026; World Health Organization, 2026). The name changed recently after a medical consensus regarding the nature of the causes of PMOS, moving from focusing solely on the ovaries' cysts to a more holistic viewpoint (Teede et al., 2026). 
 
-|     The diagnostic criteria was developed by 27 experts in the Netherlands in 2003, and requires patients to meet at least two of the following criteria (Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group, 2004): periods with irregular cycles, ovaries presenting polycysts in ultrasound images, and hyperandrogenism (e.g. acne and extra hair).
+|     The diagnostic criteria were developed by 27 experts in the Netherlands in 2003, and requires patients to meet at least two of the following criteria (Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group, 2004): periods with irregular cycles, ovaries presenting polycysts in ultrasound images, and hyperandrogenism (e.g. acne and extra hair).
 
 |     While these criteria, especially the first and last, are easily verifiable without expensive medical machinery, they are not shared universally by the medical community (Hdaib et al., 2022). The validity of this criteria is also inconsistent as we see rising cases of false negative and positive diagnoses (Christ & Cedars, 2023).
 
@@ -88,7 +88,7 @@ PCOS -- Polycystic Ovarian Syndrome.
 
 |     Using a Kaggle dataset, Polycystic ovary syndrome (PCOS), that collected data from 10 hospitals in Kerela, India, we intend to explore symptoms and contributing factors to this syndrome to better understand possible ways to improve diagnostic criteria (Kottarathil, 2023).
 
-|     After cleaning the dataset of missing values, deleting indexing columns, and ensuring numeric predictors were treated correctly, the dataset was left with 43 total variables. One of these variables, `PCOS`, was coded as 1 if a patient was diagnosed with the syndrome and 0 if they were not diangosed. This variable will be treated throughout this paper as the response variable, which we will attempt to predict using various methods. The remaining variables, and especially the most important ones, will be discussed in the paper based on their importance.
+|     After cleaning the dataset of missing values, deleting indexing columns, and ensuring numeric predictors were treated correctly, the dataset was left with 42 total variables. One of these variables, `PCOS`, was coded as 1 if a patient was diagnosed with the syndrome and 0 if they were not diangosed. This variable will be treated throughout this paper as the response variable, which we will attempt to predict using various methods. The remaining variables, and especially the most important ones, will be discussed in the paper based on their importance.
 
 # 2. Methodology
 
@@ -102,11 +102,9 @@ PCOS -- Polycystic Ovarian Syndrome.
 
 ## 2.1.1 Why Stepwise Selection? 
 
-|     Stepwise selection searches for a smaller set of useful predictors without fitting every possible combination. Forward selection starts with a null model containing no predictors, and adds them one at a time. Conversely, backward selection starts with a full model containing all of the predictors. Because the outcome we are interested in is whether a patient has PCOS, we used logistic regression. For both forward and backward selection, AIC is the metric used to determine which predictors to add/remove from the model, as it rewards good fit and penalizes extra predictors. We choose not to use best subset feature selection because the number of possible models would have been too large due to the amount of predictors in the dataset. 
+|     Stepwise selection searches for a smaller set of useful predictors without fitting every possible combination. Forward selection starts with a null model containing no predictors, and adds them one at a time. Conversely, backward selection starts with a full model containing all of the predictors and removes them one at a time. Our outcome of interest, whether a patient has PCOS or not, is binary, so we used a logistic regression model. For both methods, AIC determines which predictors to add or remove from the model, as it rewards good fit and penalizes extra predictors. We chose not to use best subset feature selection because with 41 predictors, it would require fitting roughly 2.2 trillion models, which is highly impractical. Both models were fit using training data only. Unlike the tuned models below, stepwise selection used AIC rather than cross validation to choose predictors. 
 
-## 2.1.2 Building the models 
-
-```{r, warning=FALSE}
+```{r, warning=FALSE, include=FALSE}
 # Feature Selection
 full_model <- glm(PCOS~., data = PCOS_training, family = binomial)
 null_model <- glm(PCOS~1, data = PCOS_training, family = binomial)
@@ -118,13 +116,31 @@ formula(forward_model)
 formula(backward_model)
 ```
 
-## 2.1.3 Selected Predictors 
 
-|     Both methods selected right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, AMH, number of abortions, pulse rate, and diastolic blood pressure. This suggests that these predictors are fairly consistent choices for predicting PCOS. 
+## 2.1.2 Selected Predictors 
 
-## 2.1.4 Final Model Accuracy 
+|     Both methods selected 10 of the same predictors: right follicle count, cycle regularity, weight gain, hair growth, skin darkening, pimples, AMH, number of abortions, pulse rate, and diastolic blood pressure. Forward selection also chose years married, creating a model with 11 predictors in total, while backward selection chose ten additional predictors, creating a model with 20 in total. The table below shows which predictors were kept in the model for each method. The ten predictors shared by the two models appear to be fairly consistent choices for predicting PMOS. Though it is important to note, you cannot conclude that any of the 10 shared predictors cause PMOS. 
 
-```{r}
+```{r, echo=FALSE}
+forward_vars <- c("Follicle count (right)", "Hair growth","Skin darkening", "Cycle regularity", "Weight gain", "Pimples", "AMH", "Number of abortions", "Pulse rate", "Diastolic blood pressure", "Years married")
+
+backward_vars <- c("Follicle count (right)", "Hair growth", "Skin darkening", "Cycle regularity", "Weight gain", "Pimples", "AMH", "Number of abortions", "Pulse rate", "Diastolic blood pressure", "Age", "Weight", "Respiratory rate", "I beta-HCG", "II beta-HCG", "PRG", "Blood sugar (RBS)", "Fast food", "Regular exercise","Avg. follicle size (left)")
+
+all_vars <- union(forward_vars, backward_vars)
+
+predictor_df <- data.frame(
+  Predictor = all_vars, 
+  Forward = ifelse(all_vars %in% forward_vars, "Yes", "-"),
+  Backward = ifelse(all_vars %in% backward_vars, "Yes", "-")
+)
+
+knitr::kable(predictor_df, align = c("l", "c", "c"))
+```
+
+
+## 2.1.3 Final Model Accuracy 
+
+```{r, include=FALSE}
 ## Test Set Performance 
 # predicted prob above 0.5 means PCOS (1)
 forward_pred <- as.numeric(predict(forward_model, PCOS_testing, type = "response")>0.5)
@@ -139,12 +155,22 @@ mean(forward_pred == PCOS_testing$PCOS)
 mean(backward_pred == PCOS_testing$PCOS)
 ```
 
-|     On 135 test patients, the forward model was 88.14% accurate and the backward model was 82.22% accurate. The forward model identified 33 of 41 patients PMOS and the backward model identified 30 of 41. Though the forward model had fewer false positives than the backward model (8 vs. 13). Based on it's higher accuracy and fewer false positives, we prefer the forward model. 
+```{r, echo=FALSE}
+stepwise_df <- data.frame(
+  Metric = c("Test accuracy", "PMOS cases caught (of 41)", "False positives (of 94)", "Predictors chosen"),
+  Forward = c("$\\approx 0.881$", "33", "8", "11"),
+  Backward = c("$\\approx 0.822$", "30", "13", "20"),
+  check.names = FALSE
+)
 
-## 2.1.5 Limitations 
+knitr::kable(stepwise_df, align = c("l", "c", "c"), escape = FALSE)
+```
 
-|     While fitting the models, R warned that some fitted probabilities were numerically 0 or 1. Due to this, the models' coefficients and standard errors should be interpreted cautiously. Additionally, it should be noted that because of potential multicollinearity in the predictors, stepwise selection can be sensitive, causing useful predictors to be excluded and noisy, non-useful predictors to be included. There is a risk of overfitting, and these models may not perform as well on a brand new set of data. 
+|     The data was split into 75% for training and 25% for testing, and the accuracies reported in the table are test accuracies, computed on the 135 held out test patients. The forward model was 88.1% accurate and the backward model was 82.2% accurate. The forward model was able to identify 33 of the 41 patients with PMOS and the backward model identified 30 of 41. Additionally, the forward model had fewer false positives than the backward model (8 vs. 13). It also used far fewer predictors (11 vs. 20), making it easier to interpret. Based on it's higher accuracy, fewer false positives, and simpler form, we prefer the forward model. However, it is necessary to point out that it missed 8 of the 41 patients with PMOS, which would matter in a clinical setting where we are trying to screen patients. 
 
+## 2.1.4 Limitations 
+
+|     While fitting the models, R warned that some fitted probabilities were numerically 0 or 1. Due to this, the models' coefficients and standard errors should be interpreted cautiously. Additionally, it should be noted that because of potential multicollinearity in the predictors (e.g. the symptoms of hair growth (hirsutism), skin darkening, and acne often occur simultaneously in PMOS), stepwise selection can be sensitive. This can cause useful predictors to be excluded and noisy, and non-useful predictors to be included. This is a limitation of feature selection in the context of this data, and it is something to keep in mind. There is also a risk of overfitting, and these models may not perform as well on data from a new group of patients. Because we chose the forward model by comparing test accuracies, it's accuracy may be higher than what we would see when apply the model to new patient data. 
 
 
 ## 2.2 LASSO
@@ -595,21 +621,21 @@ boost_fit <- fit(boost_wf, data=PCOS_training)
   
 
 # 3. Results
-|     Based on the models we fit to predict a PMOS diagnosis based on the dataset we have pretty good prediction accuracy, in order here is the table:  
+|     We fit four models to predict a PMOS diagnosis: forward stepwise selection, LASSO, a GAM, and a pruned classification tree. The table below compares their test accuracy and the number of predictors each model used. All four models performed well, with test accuracies between about 0.84 and 0.91. 
 
 
 | Model Name | Prediction Accuracy | Predictors Chosen/Used |
 |----------------|-----------------|------------------------|
-| Stepwise Selection (Forward) | $\approx 0.882$ | 11 |
+| Stepwise Selection (Forward) | $\approx 0.881$ | 11 |
 | LASSO | $\approx 0.889$ | 16 |
 | GAM | $\approx 0.844$ | 3 |
 | Tree (Pruned) | $\approx 0.911$ | 4 |
 
 ## 3.1 Chosen Model & Limitations: Pruned Tree
 |     The chosen model based on accuracy and predictors chosen (based on all 42 of them) is the pruned tree also, because the pruned tree is graphable and easy to communicate to an outside viewer (e.g. a patient) and a practitioner stakeholder (e.g. a doctor).   
-Additionally, we want to make it clear that our analysis and hope to help physicians and women in getting ahead of a diagnosis, *our model has no presumption to be in the place of a diagnosis*.  
+Additionally, we want to make it clear that, while we hope our analysis helps physicians and women in getting ahead of a diagnosis, *our model has no presumption to be in the place of a diagnosis*.  
 |     The science behind medicine research, including doctors' knowledge, should be the first point of contact in getting any type of syndrome's diagnosis.  
-Our best hopes goes to women in getting **prevention** more often when they notice something is odd from their menstrual cycles, hair growth or weight gain (predictors the models chose and that are easy to self-assess). While still a less intensive and expensive screening is needed to detect follicle number in the right and left ovaries to primarily have the whole picture for the pruned tree to be readable, still the presence of these categorical and easy-to-self-assess models permits this graph to be comfortably accessed any time. This applies especially in many PCOS-under-diagnosed places in the world where access to ultrasound screenings or basic utilities such as a internet connection may not be available at all primary care or hospitals.  
+Our best hopes goes to women in getting **prevention** more often when they notice something is unusual in their menstrual cycles, hair growth or weight gain (predictors the models chose and that are easy to self-assess). While a less intensive and expensive screening is still needed to detect follicle number in the right and left ovaries to primarily have the whole picture for the pruned tree to be readable, still the presence of these categorical and easy-to-self-assess models permits this graph to be comfortably accessed any time. This applies especially in many PCOS-under-diagnosed places in the world where access to ultrasound screenings or basic utilities such as a internet connection may not be available at all primary care or hospitals.  
 
 |     We are proud to have at least thought of contributing to a under-funded and under-valued syndrome such as PMOS which affects roughly 1 woman every 10 in the world. We hear you and we hope that more research funding and interest could sprout a better (i.e. more holistic) understanding of this syndrome. 
 
