@@ -19,7 +19,9 @@ library(gridExtra)
 # Data:
 
 ```{r ,include=FALSE}
-PCOS_csv <- read_csv("PCOS.csv")
+set.seed(44)
+url <- "https://raw.githubusercontent.com/dsci445-csu/project-2/refs/heads/main/PCOS.csv"
+PCOS_csv <- read.csv(url, stringsAsFactors = FALSE, check.names = FALSE)
 PCOS_cleaned <- PCOS_csv |>
   # Force hormone columns to be numeric (turns strings like "a" into NA)
   mutate(
@@ -42,6 +44,51 @@ PCOS_testing <- testing(PCOS_splits)
 # 2.3 Generalized Additive Model (GAM)
 
 
+
+```{r, include=FALSE}
+set.seed(44)
+set.seed(44)
+library(ISLR) ## data package
+library(tidyverse) ## data manipulation
+library(tidymodels) ## tidy modeling
+library(knitr) ## tables
+library(yardstick)
+library(ggplot2)
+library(janitor)
+library(gridExtra)
+
+#cleaning the data and dividing it into training and test
+url <- "https://raw.githubusercontent.com/dsci445-csu/project-2/refs/heads/main/PCOS.csv"
+PCOS_csv <- read.csv(url, stringsAsFactors = FALSE, check.names = FALSE)
+PCOS_csv$`II beta-HCG(mIU/mL)`[124] <- 1.99 #the typo as "1.99."
+PCOS_csv <- PCOS_csv[-306, ]
+
+PCOS_csv$`AMH(ng/mL)` <- as.numeric(PCOS_csv$`AMH(ng/mL)`)
+PCOS_csv$`II beta-HCG(mIU/mL)` <-as.numeric(PCOS_csv$`II beta-HCG(mIU/mL)`)
+PCOS_csv$`Weight gain(Y/N)` <- as.factor(PCOS_csv$`Weight gain(Y/N)`)
+PCOS_csv$`hair growth(Y/N)` <-as.factor(PCOS_csv$`hair growth(Y/N)`)
+PCOS_csv$`Skin darkening (Y/N)` <- as.factor(PCOS_csv$`Skin darkening (Y/N)`)
+PCOS_csv$`Hair loss(Y/N)` <- as.factor(PCOS_csv$`Hair loss(Y/N)`)
+PCOS_csv$`Pimples(Y/N)` <- as.factor(PCOS_csv$`Pimples(Y/N)`)
+PCOS_csv$`Fast food (Y/N)` <- as.factor(PCOS_csv$`Fast food (Y/N)`)
+PCOS_csv$`Reg.Exercise(Y/N)` <- as.factor(PCOS_csv$`Reg.Exercise(Y/N)`)
+
+PCOS_cleaned <- drop_na(PCOS_csv)
+PCOS_cleaned$PCOS <- as.factor(PCOS_cleaned$`PCOS (Y/N)`)
+PCOS_cleaned$`PCOS (Y/N)` <- NULL
+
+
+
+PCOS_cleaned$`Sl. No` <- NULL
+PCOS_cleaned$`Patient File No.` <- NULL
+  
+#splits
+PCOS_splits <- initial_split(PCOS_cleaned, prop=0.75)
+PCOS_training <- training(PCOS_splits)
+PCOS_testing <- testing(PCOS_splits)
+```
+
+
 # 2.3.1 Why a Generalized Additive model (GAM)?
 
  
@@ -54,6 +101,7 @@ This model can look more closely at the behavior of a feature relative to the da
 # 2.3.2.1 Fit Auto-Smoothing GAM
 
 ```{r, echo=FALSE}
+set.seed(44)
 gam_spec <- gen_additive_mod() |>
   set_engine("mgcv") |>
   set_mode("classification")
@@ -69,6 +117,7 @@ Suggested total degrees of freedom is 5.26 so I ran a natural spline using 6 deg
 
 # 2.3.2. Auto-Smoothing GAM Metrics
 ```{r,echo=FALSE}
+set.seed(44)
 ## auto smoothing
 preds  <- augment(gam_fit , new_data = pcos_testing)
 metrics_gam <- preds |> metrics(truth = pcos, estimate = .pred_class)
@@ -82,7 +131,7 @@ kable(col.names = c("Metric",
 # 2.3.2.1 Fit GAM Natural Splines (df=6) 
 
 ```{r,echo=FALSE}
-
+set.seed(44)
 log_spec_df <- logistic_reg()
 
 recipe_gam_df  <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
@@ -98,6 +147,7 @@ gam_fit_df  <- fit(gam_wf_df , data = PCOS_training)
 ```
 ## GAM Natural Splines (df=6) Metrics
 ```{r,echo=FALSE}
+set.seed(44)
 ## df = 6
 preds_df  <- augment(gam_fit_df , new_data = PCOS_testing)
 metrics_gam_df <- preds_df |> metrics(truth = PCOS, estimate = .pred_class)
@@ -114,6 +164,7 @@ kable(col.names = c("Metric",
 Confusion Matrix for Auto-Smoothing GAM
 
 ```{r, warning=FALSE, echo=FALSE, message=FALSE}
+set.seed(44)
 CM_AS <-autoplot(cm_gam , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   ggtitle( "GAM Auto Smoothing")
@@ -121,12 +172,14 @@ CM_AS <-autoplot(cm_gam , type = "heatmap") +
 
 
 ```{r, warning=FALSE, echo=FALSE, message=FALSE}
+set.seed(44)
 CM_DF<- autoplot(cm_gam_df , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
   ggtitle( "GAM Natural Splines (df=6)")
 ```
 ```{r, echo=FALSE, fig.width=10}
+set.seed(44)
 grid.arrange(CM_AS, CM_DF, ncol=2)
 ```
 
@@ -134,6 +187,7 @@ grid.arrange(CM_AS, CM_DF, ncol=2)
 # 2.3.3.2  Comparison: 10-fold CV and Natural Splines (df= 6) GAM 
 
 ```{r,echo=FALSE}
+set.seed(44)
 recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
                      data = PCOS_training)
 
@@ -149,12 +203,13 @@ res_ns  <- fit_resamples(gam_wf_df, folds, metrics = mset)
 
 # 2.3.3.3 Checking different Degrees of freedom:
 ```{r,echo=FALSE, fig.align='left', message=FALSE}
+set.seed(44)
  recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data = PCOS_training) |>
   step_ns(`Follicle No. (R)`, deg_free = tune())
 tune_wf <- workflow() |> 
   add_recipe(recipe_tune) |> 
   add_model(log_spec_df)
-tuned <- tune_grid(tune_wf, folds, grid = tibble(deg_free = 1:6), metrics = mset) 
+tuned <- tune_grid(tune_wf, folds, grid = tibble(deg_free = 1:6), metrics = mset)
 autoplot( tuned) +
    labs(title = "Testing Degrees of freedom for Follicle No. R")
 ```
@@ -164,15 +219,17 @@ Running a 10 fold CV to compare the results that signified the best degree of fr
 # 2.3.3.4 Natural Splines Metrics:
 
 ```{r, echo=FALSE}
+set.seed(44)
 collect_metrics(res_ns)
 ```
 # 2.3.3.5 Linear Logistic Metrics:
 
 ```{r, echo=FALSE}
+set.seed(44)
 collect_metrics(res_lin)
 ```
 
-The Linear logistic fit has a Slightly higher accuracy of 0.898, while the natural spline has accuracy of 0.896 further proving that Follicle No. (R) is linearly related to the PMOS diagnosis.
+The Linear logistic fit has a Slightly higher accuracy of 0.894, while the natural spline has accuracy of 0.897 further proving that Follicle No. (R) is linearly related to the PMOS diagnosis.
 
 
 

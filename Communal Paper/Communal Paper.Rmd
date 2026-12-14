@@ -321,6 +321,7 @@ This model can look more closely at the behavior of a feature relative to the da
 # 2.3.2.1 Fit Auto-Smoothing GAM
 
 ```{r, echo=FALSE}
+set.seed(44)
 gam_spec <- gen_additive_mod() |>
   set_engine("mgcv") |>
   set_mode("classification")
@@ -336,6 +337,7 @@ Suggested total degrees of freedom is 5.26 so I ran a natural spline using 6 deg
 
 # 2.3.2. Auto-Smoothing GAM Metrics
 ```{r,echo=FALSE}
+set.seed(44)
 ## auto smoothing
 preds  <- augment(gam_fit , new_data = pcos_testing)
 metrics_gam <- preds |> metrics(truth = pcos, estimate = .pred_class)
@@ -349,7 +351,7 @@ kable(col.names = c("Metric",
 # 2.3.2.1 Fit GAM Natural Splines (df=6) 
 
 ```{r,echo=FALSE}
-
+set.seed(44)
 log_spec_df <- logistic_reg()
 
 recipe_gam_df  <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data=PCOS_training) |>
@@ -365,6 +367,7 @@ gam_fit_df  <- fit(gam_wf_df , data = PCOS_training)
 ```
 ## GAM Natural Splines (df=6) Metrics
 ```{r,echo=FALSE}
+set.seed(44)
 ## df = 6
 preds_df  <- augment(gam_fit_df , new_data = PCOS_testing)
 metrics_gam_df <- preds_df |> metrics(truth = PCOS, estimate = .pred_class)
@@ -381,6 +384,7 @@ kable(col.names = c("Metric",
 Confusion Matrix for Auto-Smoothing GAM
 
 ```{r, warning=FALSE, echo=FALSE, message=FALSE}
+set.seed(44)
 CM_AS <-autoplot(cm_gam , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   ggtitle( "GAM Auto Smoothing")
@@ -388,6 +392,7 @@ CM_AS <-autoplot(cm_gam , type = "heatmap") +
 
 
 ```{r, warning=FALSE, echo=FALSE, message=FALSE}
+set.seed(44)
 CM_DF<- autoplot(cm_gam_df , type = "heatmap") +
   scale_fill_gradient(low="#e79fd0",high = "#9c72d0") +
   theme(legend.position = "right") +
@@ -401,6 +406,7 @@ grid.arrange(CM_AS, CM_DF, ncol=2)
 # 2.3.3.2  Comparison: 10-fold CV and Natural Splines (df= 6) GAM 
 
 ```{r,echo=FALSE}
+set.seed(44)
 recipe_lin <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`,
                      data = PCOS_training)
 
@@ -416,6 +422,7 @@ res_ns  <- fit_resamples(gam_wf_df, folds, metrics = mset)
 
 # 2.3.3.3 Checking different Degrees of freedom:
 ```{r,echo=FALSE, fig.align='left', message=FALSE}
+set.seed(44)
  recipe_tune <- recipe(PCOS ~ `Follicle No. (R)` + `hair growth(Y/N)` + `Weight gain(Y/N)`, data = PCOS_training) |>
   step_ns(`Follicle No. (R)`, deg_free = tune())
 tune_wf <- workflow() |> 
@@ -431,11 +438,13 @@ Running a 10 fold CV to compare the results that signified the best degree of fr
 # 2.3.3.4 Natural Splines Metrics:
 
 ```{r, echo=FALSE}
+set.seed(44)
 collect_metrics(res_ns)
 ```
 # 2.3.3.5 Linear Logistic Metrics:
 
 ```{r, echo=FALSE}
+set.seed(44)
 collect_metrics(res_lin)
 ```
 
